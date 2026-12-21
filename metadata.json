@@ -1,0 +1,6 @@
+{
+  "name": "MTP Games",
+  "description": "MTP Games — Unified Multi-Platform Game Store, Library Manager, Desktop Launcher Companion, Real-Time WebRTC Voice & Video Communication, and Admin Console.",
+  "requestFramePermissions": ["camera", "microphone", "display-capture"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

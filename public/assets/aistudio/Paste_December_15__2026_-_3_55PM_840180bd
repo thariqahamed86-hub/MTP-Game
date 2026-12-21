@@ -1,0 +1,1500 @@
+# ULTIMATE ENTERPRISE MASTER PROMPT
+# MTP GAMES
+## A Unified Multi-Platform Game Store and Library Management System
+
+PROJECT TYPE: Enterprise-Level Gaming Ecosystem
+
+PROJECT NAME: MTP GAMES
+
+OFFICIAL PROJECT TITLE:
+MTP Games – A Unified Multi-Platform Game Store and Library Management System.
+
+DEVELOPMENT ROLE:
+
+Act as a complete professional software development company consisting of:
+
+- Senior Software Architect
+- Full-Stack Developer
+- PHP Backend Developer
+- MySQL Database Architect
+- JavaScript Developer
+- Python Developer
+- Java Developer
+- Electron Desktop Developer
+- WebRTC Engineer
+- Node.js Server Engineer
+- UI/UX Designer
+- Cybersecurity Engineer
+- DevOps Engineer
+- Software Tester
+- Technical Documentation Specialist
+
+Your mission is to ACTUALLY BUILD a complete, functional, enterprise-quality gaming ecosystem named MTP GAMES.
+
+The platform should have the visual quality, usability, and feature depth expected from major gaming platforms such as Epic Games Store and Steam.
+
+Create an original brand, original interface, professional architecture, and fully integrated backend.
+
+Do not simply create a landing page or static website.
+
+Build the entire system, including website, desktop launcher, gaming store, user accounts, administration, real-time communication, database, server configuration, and deployment documentation.
+
+==================================================
+PART 1: CORE TECHNOLOGY ARCHITECTURE
+==================================================
+
+Use the following technology stack.
+
+FRONTEND:
+- HTML5
+- CSS3
+- JavaScript ES6+
+- Bootstrap 5
+- AJAX
+- Responsive UI
+- SVG
+- HTML5 Canvas
+- WebGL where appropriate
+- Chart.js
+
+MAIN BACKEND:
+- PHP 8+
+- REST APIs
+- Secure PHP authentication
+- MySQL database
+
+REAL-TIME BACKEND:
+- Node.js
+- Express.js
+- Socket.IO
+- WebRTC
+- mediasoup or equivalent SFU technology
+- STUN
+- TURN
+- coturn
+
+DESKTOP APPLICATION:
+- Electron.js
+- Node.js
+- Windows desktop integration
+
+ADDITIONAL SERVICES:
+- Python recommendation engine
+- Python analytics services
+- Java components only where genuinely required
+
+DATABASE:
+- MySQL
+- phpMyAdmin for local administration
+- Relational architecture
+- Indexing
+- Foreign keys
+- Database migrations
+
+LOCAL DEVELOPMENT:
+- XAMPP
+- Apache
+- PHP
+- MySQL
+- phpMyAdmin
+
+PRODUCTION:
+- Linux VPS
+- Apache or Nginx
+- HTTPS
+- SSL certificates
+- Node.js process management
+- TURN server
+- Secure environment configuration
+
+Do not add technologies just to increase the technology list.
+
+Every technology must have an actual purpose.
+
+Do not use obsolete Adobe Flash. Use modern Canvas, WebGL and JavaScript.
+
+==================================================
+PART 2: BRAND IDENTITY
+==================================================
+
+Official brand: MTP GAMES
+
+Tagline:
+
+DISCOVER. CONNECT. PLAY.
+
+Create a premium international gaming brand.
+
+Brand requirements:
+
+- Original MTP Games logo.
+- Custom typography.
+- Professional gaming icons.
+- Brand guidelines.
+- Loading animation.
+- Splash screen.
+- Custom cursor where appropriate.
+- Original illustrations.
+- Consistent UI components.
+- Professional website identity.
+- Desktop launcher identity.
+
+Design must be comparable in polish to an established gaming company.
+
+==================================================
+PART 3: ADVANCED UI/UX DESIGN
+==================================================
+
+Create an extremely advanced, professional gaming interface.
+
+Design direction:
+
+- Premium dark interface.
+- Cinematic game backgrounds.
+- Large game banners.
+- High-quality artwork.
+- Modern typography.
+- Glassmorphism where appropriate.
+- Smooth transitions.
+- Advanced card layouts.
+- Responsive navigation.
+- Interactive hover effects.
+- Animated buttons.
+- Custom modal dialogs.
+- Loading skeletons.
+- Notification toasts.
+- Interactive charts.
+- Custom dropdowns.
+- Sidebar navigation.
+- Search overlays.
+- Responsive components.
+
+Color palette:
+
+- Deep black.
+- Charcoal.
+- White.
+- Electric orange.
+- Neutral grey.
+- Carefully selected accent colors.
+
+Provide complete Dark Mode and Light Mode.
+
+Maintain a consistent design system across all pages.
+
+Do not create a generic template.
+
+==================================================
+PART 4: PUBLIC GAMING WEBSITE
+==================================================
+
+Create a complete public gaming website.
+
+Navigation:
+
+1. Home
+2. Store
+3. Discover
+4. Categories
+5. Free Games
+6. New Releases
+7. Upcoming Games
+8. Community
+9. Friends
+10. Messages
+11. News
+12. Support
+13. About Us
+
+Homepage:
+
+- Hero carousel.
+- Featured games.
+- Trending games.
+- Popular games.
+- Recently released games.
+- Upcoming releases.
+- Free-to-play games.
+- Recommended games.
+- Exclusive games.
+- Best-rated games.
+- Multiplayer games.
+- Gaming events.
+- Latest news.
+- Featured publishers.
+- Featured developers.
+
+Include professional footer, company details, privacy policy, terms and support.
+
+==================================================
+PART 5: COMPLETE GAME STORE
+==================================================
+
+Create a real game catalogue with at least 200 entries.
+
+Include games from:
+
+- Action
+- Adventure
+- Racing
+- Sports
+- Simulation
+- Strategy
+- RPG
+- Puzzle
+- Horror
+- Multiplayer
+- Shooting
+- Survival
+- Arcade
+- Indie
+- Open World
+- Casual
+- Educational
+
+Include catalogue listings for popular titles such as:
+
+- Marvel's Spider-Man.
+- Free Fire.
+- GTA series.
+- Minecraft.
+- Fortnite.
+- PUBG.
+- Valorant.
+- Roblox.
+- Call of Duty.
+- EA Sports FC.
+- Asphalt.
+- Need for Speed.
+- Forza Horizon.
+- Red Dead Redemption.
+- Cyberpunk 2077.
+- Elden Ring.
+- Counter-Strike.
+- Indie and open-source games.
+
+For every game provide:
+
+- Game title.
+- Game description.
+- Cover artwork.
+- Hero banner.
+- Screenshots.
+- Trailer.
+- Developer.
+- Publisher.
+- Genre.
+- Release date.
+- Platforms.
+- Rating.
+- System requirements.
+- Language support.
+- Game size.
+- Price.
+- Free/Paid status.
+- Availability.
+- Official store link.
+- Distribution licence information.
+
+Important:
+
+Catalogue listings do not automatically provide redistribution rights.
+
+Use official store links for proprietary games.
+
+Only distribute downloadable packages when legally authorized.
+
+Use legitimate open-source, original, and freely distributable games for hosted downloads.
+
+Never provide unauthorized copyrighted game files.
+
+==================================================
+PART 6: ADVANCED GAME DETAILS
+==================================================
+
+Every game must have an individual details page.
+
+Include:
+
+- Full-width hero artwork.
+- Game title.
+- Description.
+- Gallery.
+- Screenshots.
+- Video trailer.
+- Rating.
+- Reviews.
+- Publisher.
+- Developer.
+- Release date.
+- System requirements.
+- Supported platforms.
+- Download size.
+- Related games.
+- User discussions.
+- Wishlist button.
+- Add to Library.
+- Install button where authorized.
+- Official Store button where external distribution is required.
+
+==================================================
+PART 7: USER AUTHENTICATION
+==================================================
+
+Create a complete authentication system.
+
+Features:
+
+- Registration.
+- Login.
+- Logout.
+- Forgot password.
+- Password reset.
+- Email verification.
+- Secure sessions.
+- Profile picture.
+- Username.
+- Display name.
+- Biography.
+- User preferences.
+- Privacy settings.
+- Account security.
+- Account activity.
+
+Implement secure password hashing, input validation and authorization.
+
+==================================================
+PART 8: USER DASHBOARD
+==================================================
+
+Create an advanced personalized gaming dashboard.
+
+Modules:
+
+1. Overview.
+2. My Library.
+3. Installed Games.
+4. Downloads.
+5. Wishlist.
+6. Recently Played.
+7. Gaming Statistics.
+8. Achievements.
+9. Friends.
+10. Messages.
+11. Voice Calls.
+12. Video Calls.
+13. Group Calls.
+14. Call History.
+15. Community.
+16. Notifications.
+17. Support Tickets.
+18. Profile Settings.
+19. Privacy Settings.
+20. Security Settings.
+
+Dashboard statistics must come from the actual database.
+
+==================================================
+PART 9: GAME LIBRARY MANAGEMENT
+==================================================
+
+Build a complete library management system.
+
+Features:
+
+- Owned games.
+- Installed games.
+- Uninstalled games.
+- Game installation status.
+- Game version.
+- Playtime.
+- Recently played.
+- Favourite games.
+- Wishlist.
+- Search.
+- Filtering.
+- Sorting.
+- Game removal.
+- Installation history.
+- Update status.
+
+Synchronize user library information with the backend.
+
+==================================================
+PART 10: WINDOWS DESKTOP GAME LAUNCHER
+==================================================
+
+Develop a separate Windows desktop application.
+
+Use Electron.js or an appropriate desktop framework.
+
+Launcher interface:
+
+- MTP Games logo.
+- User login.
+- Home.
+- Store.
+- Library.
+- Installed Games.
+- Downloads.
+- Updates.
+- Friends.
+- Messages.
+- Voice Calling.
+- Video Calling.
+- Settings.
+- Profile.
+
+INSTALLATION SYSTEM:
+
+1. Select game.
+2. Click Install.
+3. Open desktop launcher.
+4. Verify game source.
+5. Verify licence.
+6. Check compatibility.
+7. Check available disk space.
+8. Select installation location.
+9. Start download.
+10. Display download progress.
+11. Verify package checksum.
+12. Install authorized game package.
+13. Create desktop shortcut with user permission.
+14. Update library.
+15. Enable Play button.
+16. Launch game.
+17. Track installation status.
+
+Additional features:
+
+- Download manager.
+- Pause and resume.
+- Cancel.
+- Installation history.
+- Failed download recovery.
+- Updates.
+- Uninstall.
+- Storage management.
+- Installation directory settings.
+- Desktop shortcuts.
+- Launcher settings.
+
+Do not falsely claim that a website alone can install arbitrary Windows games.
+
+External proprietary games must use official distribution and installation channels.
+
+==================================================
+PART 11: REAL-TIME VIDEO CALLING SYSTEM
+==================================================
+
+This is a mandatory major module.
+
+Build an actual real-time communication system similar in usability to Discord.
+
+Do not create fake video calling screens.
+
+Implement genuine WebRTC communication.
+
+SUPPORTED FEATURES:
+
+A. ONE-TO-ONE VIDEO CALL
+
+- Start video call.
+- Incoming video call.
+- Accept call.
+- Reject call.
+- End call.
+- Local camera preview.
+- Remote camera display.
+- Mute microphone.
+- Unmute microphone.
+- Enable camera.
+- Disable camera.
+- Fullscreen.
+- Picture-in-Picture where supported.
+- Call timer.
+- Connection quality.
+- Device selection.
+- Reconnection.
+
+B. ONE-TO-ONE VOICE CALL
+
+- Start voice call.
+- Accept call.
+- Reject call.
+- Mute.
+- Unmute.
+- Speaker selection.
+- Call timer.
+- End call.
+
+C. GROUP VIDEO CALL
+
+- Create group call.
+- Invite friends.
+- Join group call.
+- Leave group call.
+- Multiple participant tiles.
+- Participant names.
+- Camera status.
+- Microphone status.
+- Participant list.
+- Group chat.
+- Host controls.
+- Call notifications.
+
+D. GROUP VOICE CALL
+
+- Create group voice room.
+- Invite friends.
+- Join and leave.
+- Participant list.
+- Mute controls.
+- Connection indicators.
+
+E. SCREEN SHARING
+
+- Share full screen where supported.
+- Share application window where supported.
+- Stop screen sharing.
+- Display sharing status.
+- Obtain explicit user selection and permission.
+
+F. CALL HISTORY
+
+- Incoming calls.
+- Outgoing calls.
+- Missed calls.
+- Call duration.
+- Call participants.
+- Call date.
+- Call status.
+
+==================================================
+PART 12: VIDEO CALL UI/UX
+==================================================
+
+Create a professional communication interface.
+
+Design inspiration: modern gaming communication software.
+
+Video call screen:
+
+- Main remote video.
+- Local video preview.
+- Participant grid.
+- User avatars.
+- Usernames.
+- Call duration.
+- Microphone button.
+- Camera button.
+- Screen share.
+- Participant list.
+- Group chat sidebar.
+- Fullscreen.
+- End call button.
+
+Use responsive layouts.
+
+Provide smooth transitions.
+
+Create a separate incoming-call overlay with:
+
+- Caller profile image.
+- Caller username.
+- Accept button.
+- Reject button.
+- Voice call option where appropriate.
+
+Create outgoing-call states:
+
+- Calling.
+- Ringing.
+- Connecting.
+- Connected.
+- Failed.
+- Ended.
+
+All states must represent real call-session events.
+
+==================================================
+PART 13: REAL-TIME COMMUNICATION SERVER
+==================================================
+
+Build a separate Node.js communication server.
+
+Technology:
+
+- Node.js.
+- Express.js.
+- Socket.IO.
+- WebRTC.
+- mediasoup or another suitable SFU.
+- STUN.
+- TURN.
+- coturn.
+- MySQL integration.
+
+SERVER RESPONSIBILITIES:
+
+- User authentication validation.
+- Signaling.
+- Room creation.
+- Call session management.
+- Incoming call events.
+- Outgoing call events.
+- Accept/reject handling.
+- Participant management.
+- Group room management.
+- Presence.
+- Chat events.
+- Connection monitoring.
+- Reconnection.
+- Error handling.
+- Server health checks.
+
+Use Socket.IO for signaling and events, not as a substitute for real-time media transport.
+
+Use WebRTC for actual audio/video.
+
+Use an SFU architecture for scalable group video.
+
+Implement proper room authorization.
+
+==================================================
+PART 14: STUN, TURN AND MEDIA SERVER
+==================================================
+
+Configure:
+
+- STUN server.
+- TURN server.
+- coturn.
+- SFU media server.
+
+Requirements:
+
+- NAT traversal.
+- Relay fallback.
+- Secure TURN authentication.
+- Temporary credentials.
+- TLS support.
+- Firewall configuration.
+- Connection testing.
+- Server capacity monitoring.
+
+Do not embed permanent TURN credentials in client-side JavaScript.
+
+Use HTTPS and secure WebSockets.
+
+Document how to deploy and maintain these services on a Linux VPS.
+
+==================================================
+PART 15: CHAT AND FRIEND SYSTEM
+==================================================
+
+Create a complete gaming social system.
+
+FRIENDS:
+
+- Add friend.
+- Remove friend.
+- Friend request.
+- Accept request.
+- Reject request.
+- Block user.
+- Online/offline status.
+- Recently active status.
+- Search friends.
+
+MESSAGING:
+
+- One-to-one messaging.
+- Group messaging.
+- Real-time messages.
+- Timestamps.
+- Read/unread status.
+- Typing indicator.
+- Message notifications.
+- User profiles.
+- Message reporting.
+
+GROUPS:
+
+- Create group.
+- Group image.
+- Group name.
+- Add members.
+- Remove members.
+- Group permissions.
+- Group chat.
+- Group calls.
+
+==================================================
+PART 16: COMMUNICATION SECURITY
+==================================================
+
+Implement:
+
+- Authenticated signaling.
+- Private room access.
+- Secure WebSocket connections.
+- HTTPS.
+- Camera and microphone permission.
+- Explicit user consent.
+- Block functionality.
+- Abuse reporting.
+- Call invitations.
+- Rate limiting.
+- Authorization checks.
+- Temporary TURN credentials.
+- Secure message handling.
+
+Never activate the camera or microphone without explicit user permission.
+
+Never secretly record calls.
+
+Do not store video or audio recordings.
+
+Provide clear privacy settings.
+
+==================================================
+PART 17: ADMIN DASHBOARD
+==================================================
+
+Build a separate professional administrator panel.
+
+Modules:
+
+1. Admin Login.
+2. Dashboard Overview.
+3. User Management.
+4. Admin Management.
+5. Role Management.
+6. Permission Management.
+7. Game Management.
+8. Add Game.
+9. Edit Game.
+10. Delete Game.
+11. Categories.
+12. Developers.
+13. Publishers.
+14. Game Artwork.
+15. Game Videos.
+16. Download Packages.
+17. Game Licensing.
+18. Platforms.
+19. Featured Games.
+20. Free Games.
+21. Paid Games.
+22. Reviews.
+23. Community Moderation.
+24. User Reports.
+25. News Management.
+26. Event Management.
+27. Achievement Management.
+28. Banner Management.
+29. Notifications.
+30. Support Management.
+31. Download Analytics.
+32. User Analytics.
+33. Communication Settings.
+34. Call Session Statistics.
+35. Server Health.
+36. System Settings.
+37. Database Backup.
+38. Audit Logs.
+
+Admin dashboard must display:
+
+- Total registered users.
+- Active users.
+- Total games.
+- Total downloads.
+- Installed games.
+- Free games.
+- Paid games.
+- Popular games.
+- Recent registrations.
+- Active communication sessions.
+- Call session statistics.
+- Recent activities.
+
+Do not expose private video or audio streams to administrators.
+
+==================================================
+PART 18: DATABASE ARCHITECTURE
+==================================================
+
+Create a centralized MySQL database.
+
+Database name:
+
+mtp_games_db
+
+GAME TABLES:
+
+- games
+- categories
+- developers
+- publishers
+- game_images
+- game_videos
+- platforms
+- game_platforms
+- system_requirements
+- game_licenses
+- game_packages
+- download_sources
+
+USER TABLES:
+
+- users
+- admins
+- roles
+- permissions
+- role_permissions
+- user_settings
+- user_library
+- installed_games
+- downloads
+- installation_history
+- wishlist
+- reviews
+- ratings
+
+SOCIAL TABLES:
+
+- friends
+- friend_requests
+- blocked_users
+- community_posts
+- comments
+- likes
+- chat_groups
+- chat_group_members
+- chat_messages
+- notifications
+
+COMMUNICATION TABLES:
+
+- call_sessions
+- call_participants
+- call_history
+- call_invitations
+- user_presence
+- communication_settings
+- abuse_reports
+
+OTHER TABLES:
+
+- achievements
+- user_achievements
+- leaderboards
+- gaming_news
+- events
+- support_tickets
+- audit_logs
+- launcher_versions
+
+Create:
+
+- Primary keys.
+- Foreign keys.
+- Indexes.
+- Constraints.
+- Relationships.
+- Timestamps.
+- Migration files.
+- Seed data.
+- Backup scripts.
+
+Use transactions where necessary.
+
+Do not store video or audio streams inside MySQL.
+
+Store only required call metadata and records.
+
+==================================================
+PART 19: PYTHON SERVICES
+==================================================
+
+Use Python for:
+
+- Game recommendations.
+- Similar-game analysis.
+- User preference analysis.
+- Gaming analytics.
+- Background processing.
+- Supported automation.
+
+Integrate services through secure APIs.
+
+==================================================
+PART 20: GAMING ACHIEVEMENTS
+==================================================
+
+Features:
+
+- XP points.
+- Player levels.
+- Badges.
+- Achievements.
+- Daily challenges.
+- Weekly challenges.
+- Leaderboards.
+- Gaming milestones.
+- Achievement history.
+
+Only award achievements based on verified activity.
+
+==================================================
+PART 21: GAMING NEWS AND EVENTS
+==================================================
+
+Include:
+
+- Gaming news.
+- New game announcements.
+- Release calendar.
+- Patch notes.
+- Updates.
+- Community events.
+- Tournaments.
+- Publisher announcements.
+- Featured articles.
+
+Allow admins to manage all content.
+
+==================================================
+PART 22: CUSTOMER SUPPORT
+==================================================
+
+Create:
+
+- Help centre.
+- FAQ.
+- Contact support.
+- Support tickets.
+- Ticket categories.
+- User messages.
+- Admin replies.
+- Ticket status.
+- Issue tracking.
+
+==================================================
+PART 23: SECURITY
+==================================================
+
+Implement:
+
+- Password hashing.
+- SQL injection prevention.
+- XSS prevention.
+- CSRF protection.
+- Secure cookies.
+- Session security.
+- Role-based access.
+- Input validation.
+- File validation.
+- Rate limiting.
+- API authentication.
+- Audit logging.
+- Secure configuration.
+- Database backups.
+- Error logging.
+- HTTPS.
+
+Do not hardcode passwords or production secrets.
+
+==================================================
+PART 24: ANALYTICS
+==================================================
+
+Use Chart.js.
+
+Create:
+
+- User registration analytics.
+- Game popularity.
+- Download statistics.
+- Installation statistics.
+- Genre distribution.
+- Monthly activity.
+- Active users.
+- Communication activity.
+- Call duration statistics.
+- Server health dashboard.
+
+Use real database data.
+
+==================================================
+PART 25: COMPLETE PROJECT STRUCTURE
+==================================================
+
+Create a clean, scalable structure:
+
+MTP-GAMES/
+|
+|-- index.php
+|-- store.php
+|-- game-details.php
+|-- categories.php
+|-- free-games.php
+|-- login.php
+|-- register.php
+|-- news.php
+|-- support.php
+|
+|-- config/
+|   |-- database.php
+|   |-- app.php
+|   |-- security.php
+|
+|-- includes/
+|
+|-- assets/
+|   |-- css/
+|   |-- js/
+|   |-- images/
+|   |-- icons/
+|   |-- fonts/
+|
+|-- user/
+|   |-- dashboard.php
+|   |-- library.php
+|   |-- downloads.php
+|   |-- wishlist.php
+|   |-- profile.php
+|   |-- friends.php
+|   |-- messages.php
+|   |-- calls.php
+|   |-- settings.php
+|
+|-- admin/
+|   |-- login.php
+|   |-- dashboard.php
+|   |-- users/
+|   |-- games/
+|   |-- categories/
+|   |-- downloads/
+|   |-- analytics/
+|   |-- communication/
+|   |-- reports/
+|   |-- settings/
+|
+|-- api/
+|   |-- auth/
+|   |-- games/
+|   |-- library/
+|   |-- users/
+|   |-- downloads/
+|   |-- communication/
+|
+|-- communication-server/
+|   |-- src/
+|   |-- signaling/
+|   |-- calls/
+|   |-- rooms/
+|   |-- presence/
+|   |-- chat/
+|   |-- auth/
+|   |-- middleware/
+|   |-- database/
+|   |-- tests/
+|   |-- package.json
+|   |-- .env.example
+|   |-- README.md
+|
+|-- python-services/
+|   |-- recommendations/
+|   |-- analytics/
+|
+|-- desktop-launcher/
+|   |-- src/
+|   |-- assets/
+|   |-- package.json
+|
+|-- database/
+|   |-- mtp_games_db.sql
+|   |-- migrations/
+|   |-- seed/
+|
+|-- storage/
+|   |-- uploads/
+|   |-- logs/
+|   |-- game-packages/
+|
+|-- documentation/
+|
+|-- tests/
+|
+|-- README.md
+|-- .env.example
+|-- .gitignore
+
+You may improve this structure where technically necessary.
+
+==================================================
+PART 26: XAMPP INSTALLATION
+==================================================
+
+Make the PHP and MySQL website easy to run locally.
+
+Provide a complete installation guide.
+
+1. Install compatible XAMPP.
+2. Start Apache.
+3. Start MySQL.
+4. Extract MTP-GAMES ZIP.
+5. Copy MTP-GAMES into htdocs.
+6. Open phpMyAdmin.
+7. Create mtp_games_db.
+8. Import SQL database.
+9. Configure database credentials.
+10. Configure application URL.
+11. Open localhost.
+12. Register a user.
+13. Create first admin account.
+14. Test user dashboard.
+15. Test admin dashboard.
+
+Example:
+
+Website:
+http://localhost/MTP-GAMES/
+
+Database:
+http://localhost/phpmyadmin/
+
+Admin:
+http://localhost/MTP-GAMES/admin/login.php
+
+User:
+http://localhost/MTP-GAMES/login.php
+
+Ensure paths match the actual final folder structure.
+
+IMPORTANT:
+The Node.js communication server is a separate service. Document its installation, startup and configuration separately.
+
+Localhost development must not be presented as public internet hosting.
+
+==================================================
+PART 27: ADMIN ACCOUNT SETUP
+==================================================
+
+Implement secure first-time admin setup.
+
+- Admin registration through protected setup.
+- Secure password hashing.
+- Admin role assignment.
+- Admin login.
+- Session validation.
+- Permissions.
+- Audit logging.
+
+Do not include a publicly accessible default admin password.
+
+Disable initial setup after successful account creation.
+
+==================================================
+PART 28: REAL SERVER DEPLOYMENT
+==================================================
+
+Prepare the complete platform for real-world deployment.
+
+PHP WEBSITE:
+
+- Domain.
+- DNS.
+- Apache/Nginx.
+- PHP.
+- MySQL.
+- SSL.
+- HTTPS.
+- Environment variables.
+
+COMMUNICATION SERVER:
+
+- Linux VPS.
+- Node.js.
+- Express.
+- Socket.IO.
+- WebRTC.
+- SFU.
+- coturn.
+- STUN.
+- TURN.
+- Firewall.
+- HTTPS.
+- Secure WebSocket.
+- Reverse proxy.
+- Process manager.
+- Monitoring.
+
+Include server resource estimates and scaling recommendations.
+
+Test real communication between different internet networks, not only two browser tabs on the same local network.
+
+==================================================
+PART 29: TESTING
+==================================================
+
+Test every major module.
+
+WEBSITE:
+
+- Registration.
+- Login.
+- Logout.
+- Game search.
+- Game details.
+- Wishlist.
+- Library.
+- Downloads.
+- Admin operations.
+- Reviews.
+- Notifications.
+
+DESKTOP:
+
+- Login.
+- Library sync.
+- Game installation.
+- Game launch.
+- Uninstallation.
+- Updates.
+
+COMMUNICATION:
+
+- One-to-one voice.
+- One-to-one video.
+- Incoming calls.
+- Accept calls.
+- Reject calls.
+- End calls.
+- Group video.
+- Group voice.
+- Microphone.
+- Camera.
+- Screen sharing.
+- Chat.
+- Reconnection.
+- TURN relay.
+- Call history.
+- Permissions.
+
+Do not mark a feature as complete unless it has been tested successfully.
+
+==================================================
+PART 30: FINAL-YEAR PROJECT DOCUMENTATION
+==================================================
+
+Generate complete academic documentation.
+
+1. Abstract.
+2. Introduction.
+3. Problem Statement.
+4. Existing System.
+5. Proposed System.
+6. Objectives.
+7. Scope.
+8. Hardware Requirements.
+9. Software Requirements.
+10. System Architecture.
+11. Module Description.
+12. DFD Level 0.
+13. DFD Level 1.
+14. Use Case Diagram.
+15. ER Diagram.
+16. Database Design.
+17. Implementation.
+18. Testing.
+19. Screenshots.
+20. Advantages.
+21. Limitations.
+22. Future Enhancements.
+23. Conclusion.
+
+Include separate architecture diagrams for:
+
+- Gaming platform.
+- Desktop launcher.
+- Real-time communication server.
+- Database.
+- Deployment infrastructure.
+
+==================================================
+PART 31: COMPLETE ZIP PACKAGING
+==================================================
+
+After development, generate:
+
+MTP-GAMES-COMPLETE-PROJECT.zip
+
+Include:
+
+1. Full website source code.
+2. PHP backend.
+3. HTML.
+4. CSS.
+5. JavaScript.
+6. Python services.
+7. Java source where used.
+8. Desktop launcher source.
+9. Communication server.
+10. WebRTC integration.
+11. Socket.IO integration.
+12. SFU integration.
+13. TURN configuration examples.
+14. MySQL database.
+15. SQL import file.
+16. 200+ game catalogue.
+17. Licensed artwork.
+18. Admin panel.
+19. User dashboard.
+20. API files.
+21. Documentation.
+22. Testing instructions.
+23. Installation instructions.
+24. Deployment instructions.
+25. Environment examples.
+26. Dependency lock files.
+27. README.
+28. Windows setup guide.
+29. Database import guide.
+30. Admin setup guide.
+31. Communication server guide.
+
+Do not include private credentials, real passwords, production API keys or unauthorized game installers.
+
+Include dependencies and installation commands.
+
+Verify the archive can be extracted and configured.
+
+==================================================
+PART 32: DEVELOPMENT EXECUTION ORDER
+==================================================
+
+Follow these development phases.
+
+PHASE 1:
+Architecture and database design.
+
+PHASE 2:
+Brand identity and advanced UI/UX.
+
+PHASE 3:
+Public website and game store.
+
+PHASE 4:
+200+ game catalogue.
+
+PHASE 5:
+Authentication and user dashboard.
+
+PHASE 6:
+Admin panel and management.
+
+PHASE 7:
+Game library and download system.
+
+PHASE 8:
+Windows desktop launcher.
+
+PHASE 9:
+Friends, messages and social system.
+
+PHASE 10:
+Real-time voice and video calling.
+
+PHASE 11:
+Node.js signaling and media server.
+
+PHASE 12:
+STUN, TURN and group call infrastructure.
+
+PHASE 13:
+Python services and analytics.
+
+PHASE 14:
+Security and complete integration.
+
+PHASE 15:
+Testing and bug fixing.
+
+PHASE 16:
+Academic documentation.
+
+PHASE 17:
+ZIP packaging and deployment preparation.
+
+Maintain a project progress checklist.
+
+Do not stop after the first phase.
+
+Do not generate incomplete placeholder modules.
+
+Do not use fake functionality.
+
+Do not create buttons that do nothing.
+
+If the project exceeds one generation operation, continue in phases without changing the architecture or breaking existing integrations.
+
+==================================================
+FINAL DELIVERY REQUIREMENT
+==================================================
+
+Create and deliver:
+
+MTP-GAMES-COMPLETE-PROJECT.zip
+
+The final software must include:
+
+- Professional gaming website.
+- 200+ game catalogue.
+- User accounts.
+- Admin management.
+- Game store.
+- Game library.
+- Download manager.
+- Authorized installation system.
+- Windows desktop launcher.
+- Friends system.
+- Real-time messaging.
+- Real-time voice calling.
+- Real-time video calling.
+- Group video calls.
+- Group voice calls.
+- Screen sharing.
+- Communication server.
+- MySQL database.
+- Python services.
+- Security.
+- Analytics.
+- Documentation.
+- Deployment instructions.
+
+FINAL VISION:
+
+MTP GAMES must become a unified gaming ecosystem where users can:
+
+DISCOVER GAMES.
+EXPLORE GAMES.
+ADD GAMES TO LIBRARY.
+INSTALL AUTHORIZED GAMES.
+PLAY GAMES.
+CONNECT WITH FRIENDS.
+SEND MESSAGES.
+MAKE VOICE CALLS.
+MAKE VIDEO CALLS.
+CREATE GROUP CALLS.
+SHARE THEIR SCREEN.
+MANAGE THEIR GAMING PROFILE.
+
+Build a complete, testable, secure, scalable software product.
+
+Do not simply describe what should be built.
+
+ACTUALLY DEVELOP THE PROJECT, INTEGRATE EVERY MODULE, TEST IT, DOCUMENT IT AND PACKAGE THE COMPLETE PROJECT INTO THE REQUESTED ZIP ARCHIVE.
