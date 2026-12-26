@@ -54,9 +54,9 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          globIgnores: ['**/diagrams/**', '**/game-packages/**', '**/uploads/**'],
+          globIgnores: ['**/diagrams/**', '**/demo/**', '**/game-packages/**', '**/uploads/**'],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-          navigateFallbackDenylist: [/^\/api\//, /^\/diagrams/, /^\/browser-games\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/diagrams/, /^\/demo/, /^\/browser-games\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MTP Games — Demo Video &amp; Screenshots</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 20px 64px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #050507;
+        color: #f4f4f5;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+      h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+      .sub { margin: 6px 0 0; color: #a1a1aa; font-size: 14px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1px solid #3b82f6;
+        background: #2563eb;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn.secondary {
+        background: #11131a;
+        border-color: #2e3446;
+        color: #e4e4e7;
+      }
+      .card {
+        background: #0c0e14;
+        border: 1px solid #1f2433;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 24px;
+      }
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      h2 { margin: 0; font-size: 18px; }
+      video, img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid #1f2433;
+        background: #000;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>MTP Games — Demo Video &amp; Screenshots</h1>
+          <p class="sub">Offline backup media for your college presentation and GitHub README.</p>
+        </div>
+        <div class="actions">
+          <a class="btn secondary" href="/diagrams.html">All 10 Diagrams</a>
+          <a class="btn secondary" href="/api/deliverables/zip">Project ZIP</a>
+          <a class="btn" href="/demo/mtp-games-demo.webm" download="mtp-games-demo.webm">Download Video (.webm)</a>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Walkthrough Video (Store, Live Pricing, Login &amp; Diagrams)</h2>
+          <a class="btn secondary" href="/demo/mtp-games-demo.webm" download="mtp-games-demo.webm">Download (2.4 MB)</a>
+        </div>
+        <video controls playsinline preload="metadata" poster="/demo/01-store-home.png">
+          <source src="/demo/mtp-games-demo.webm" type="video/webm" />
+          Your browser does not support WebM video playback.
+        </video>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>1. Storefront Home</h2>
+            <a class="btn secondary" href="/demo/01-store-home.png" download="01-store-home.png">Download PNG</a>
+          </div>
+          <img src="/demo/01-store-home.png" alt="MTP Games storefront homepage" />
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>2. Game Detail &amp; Live Pricing</h2>
+            <a class="btn secondary" href="/demo/02-game-detail-pricing.png" download="02-game-detail-pricing.png">Download PNG</a>
+          </div>
+          <img src="/demo/02-game-detail-pricing.png" alt="Minecraft detail page with live Xbox and Nintendo pricing" />
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>3. Sign-In Screen</h2>
+            <a class="btn secondary" href="/demo/03-signin-modal.png" download="03-signin-modal.png">Download PNG</a>
+          </div>
+          <img src="/demo/03-signin-modal.png" alt="MTP Games Google and email sign-in modal" />
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>4. Printable Diagrams &amp; XAMPP</h2>
+            <a class="btn secondary" href="/demo/04-diagrams.png" download="04-diagrams.png">Download PNG</a>
+          </div>
+          <img src="/demo/04-diagrams.png" alt="Printable diagrams and XAMPP download page" />
+        </section>
+      </div>
+    </div>
+  </body>
+</html>
