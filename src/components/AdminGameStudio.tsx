@@ -40,6 +40,7 @@ import {
   isValidDownloadPackageUrl,
 } from '../utils/browserGameZip';
 import { useCurrency } from '../context/CurrencyContext';
+import { FEATURED_HERO_LIMIT } from '../utils/catalogueLogic';
 import {
   ADMIN_GENRES,
   ADMIN_PLATFORMS,
@@ -118,6 +119,7 @@ export function AdminGameStudio({
   const [gameSearch, setGameSearch] = useState('');
   const [catalogueFilter, setCatalogueFilter] = useState<'all' | 'featured' | 'upcoming' | 'free' | 'paid'>('all');
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const featuredCount = games.filter((g) => g.isFeatured).length;
 
   // Media & store draft inputs
   const [screenshotUrlDraft, setScreenshotUrlDraft] = useState('');
@@ -1484,20 +1486,34 @@ export function AdminGameStudio({
                     { key: 'isExclusive', label: 'MTP Exclusive' },
                     { key: 'isUpcoming', label: 'Upcoming Release' },
                   ] as const
-                ).map((flag) => (
-                  <label
-                    key={flag.key}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 px-3 py-2 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-[#07070B] dark:text-zinc-300"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={form[flag.key]}
-                      onChange={(e) => setForm((p) => ({ ...p, [flag.key]: e.target.checked }))}
-                      className="h-4 w-4 accent-violet-600"
-                    />
-                    <span>{flag.label}</span>
-                  </label>
-                ))}
+                ).map((flag) => {
+                  const featuredLocked =
+                    flag.key === 'isFeatured' &&
+                    !form.isFeatured &&
+                    featuredCount >= FEATURED_HERO_LIMIT;
+                  return (
+                    <label
+                      key={flag.key}
+                      className={`flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50/60 px-3 py-2 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-[#07070B] dark:text-zinc-300 ${
+                        featuredLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={form[flag.key]}
+                        disabled={featuredLocked}
+                        onChange={(e) => setForm((p) => ({ ...p, [flag.key]: e.target.checked }))}
+                        className="h-4 w-4 accent-violet-600"
+                      />
+                      <span>
+                        {flag.label}
+                        {flag.key === 'isFeatured'
+                          ? ` (${featuredCount}/${FEATURED_HERO_LIMIT})`
+                          : ''}
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
 
               {/* Platforms */}

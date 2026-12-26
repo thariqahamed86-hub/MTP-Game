@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { count, eq } from 'drizzle-orm';
+import { count, eq, inArray } from 'drizzle-orm';
+import { FEATURED_HERO_LIMIT } from '../utils/catalogueLogic.ts';
 import { db } from './index.ts';
 import {
   achievements,
@@ -1250,7 +1251,7 @@ export function buildAllCatalogueRows() {
       discountPercent: discount,
       isFree: item.isFree,
       isOpenSource: isOS,
-      isFeatured: idx < 6,
+      isFeatured: false,
       isExclusive: Boolean(item.isExclusive),
       isUpcoming: Boolean(item.isUpcoming),
       sizeGb: item.sizeGb,
@@ -1272,6 +1273,19 @@ export function buildAllCatalogueRows() {
       downloadCount: 65000 + ((idx * 38411) % 1250000),
     });
   });
+
+  const topFeaturedSlugs = new Set(
+    rows
+      .filter((r) => r.isFeatured)
+      .sort((a, b) => (b.downloadCount ?? 0) - (a.downloadCount ?? 0))
+      .slice(0, FEATURED_HERO_LIMIT)
+      .map((r) => r.slug),
+  );
+  for (const row of rows) {
+    if (row.isFeatured && !topFeaturedSlugs.has(row.slug)) {
+      row.isFeatured = false;
+    }
+  }
 
   return rows;
 }
@@ -1299,6 +1313,22 @@ async function runSeed(): Promise<void> {
         .values(catalogueRows.slice(i, i + 40))
         .onConflictDoNothing({ target: games.slug });
     }
+  }
+
+  // Keep Featured Spotlight strictly capped at the 6 live admin-curated slots
+  const currentlyFeatured = await db
+    .select({ id: games.id, downloadCount: games.downloadCount })
+    .from(games)
+    .where(eq(games.isFeatured, true));
+  if (currentlyFeatured.length > FEATURED_HERO_LIMIT) {
+    const excessIds = [...currentlyFeatured]
+      .sort((a, b) => b.downloadCount - a.downloadCount)
+      .slice(FEATURED_HERO_LIMIT)
+      .map((row) => row.id);
+    await db
+      .update(games)
+      .set({ isFeatured: false })
+      .where(inArray(games.id, excessIds));
   }
 
   // Seed community roster & initial rooms/news/events/achievements if empty

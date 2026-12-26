@@ -54,7 +54,12 @@ import {
   selectRelevantCatalogueForPrompt,
   type UnlockedCreatureInput,
 } from './src/utils/aiHelpers.ts';
-import { computeRecommendedGames, computeXpLevel, validateGameInput } from './src/utils/catalogueLogic.ts';
+import {
+  computeRecommendedGames,
+  computeXpLevel,
+  FEATURED_HERO_LIMIT,
+  validateGameInput,
+} from './src/utils/catalogueLogic.ts';
 import { parseTrailerField } from './src/utils/mediaHelpers.ts';
 import { detectUploadedMediaType, normalizeServerGamePayload } from './src/utils/adminGameForm.ts';
 import {
@@ -2098,6 +2103,18 @@ async function startServer() {
         officialStoreUrl: effectiveStoreUrl,
         storeLinks: normalizedIncomingLinks,
       });
+      if (normalized.isFeatured) {
+        const [{ value: featuredCount }] = await db
+          .select({ value: count() })
+          .from(games)
+          .where(eq(games.isFeatured, true));
+        if (featuredCount >= FEATURED_HERO_LIMIT) {
+          res.status(409).json({
+            error: `Featured Spotlight is limited to ${FEATURED_HERO_LIMIT} live games. Remove one first to pin another.`,
+          });
+          return;
+        }
+      }
       const slug = `${normalized.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game'}-${Date.now().toString(36).slice(-4)}`;
       const finalChecksum =
         normalized.packageChecksum ||
@@ -2210,6 +2227,19 @@ async function startServer() {
         },
       );
 
+      if (normalized.isFeatured && !existing.isFeatured) {
+        const [{ value: featuredCount }] = await db
+          .select({ value: count() })
+          .from(games)
+          .where(eq(games.isFeatured, true));
+        if (featuredCount >= FEATURED_HERO_LIMIT) {
+          res.status(409).json({
+            error: `Featured Spotlight is limited to ${FEATURED_HERO_LIMIT} live games. Remove one first to pin another.`,
+          });
+          return;
+        }
+      }
+
       const nextChecksum =
         normalized.packageChecksum ||
         (normalized.isOpenSource
@@ -2278,6 +2308,23 @@ async function startServer() {
         return;
       }
       const isFeatured = Boolean(req.body?.isFeatured);
+      const existingRows = await db.select().from(games).where(eq(games.id, id)).limit(1);
+      if (!existingRows.length) {
+        res.status(404).json({ error: 'Game not found.' });
+        return;
+      }
+      if (isFeatured && !existingRows[0].isFeatured) {
+        const [{ value: featuredCount }] = await db
+          .select({ value: count() })
+          .from(games)
+          .where(eq(games.isFeatured, true));
+        if (featuredCount >= FEATURED_HERO_LIMIT) {
+          res.status(409).json({
+            error: `Featured Spotlight is limited to ${FEATURED_HERO_LIMIT} live games. Remove one first to pin another.`,
+          });
+          return;
+        }
+      }
       const [updated] = await db
         .update(games)
         .set({ isFeatured })

@@ -177,6 +177,7 @@ export function AdminDashboardView({
     [games],
   );
   const liveHeroCount = Math.min(featuredGames.length, FEATURED_HERO_LIMIT);
+  const featuredSlotsFull = featuredGames.length >= FEATURED_HERO_LIMIT;
 
   const nonFeaturedCandidates = useMemo(() => {
     const q = featuredSearch.trim().toLowerCase();
@@ -348,6 +349,12 @@ export function AdminDashboardView({
   }
 
   const handleToggleFeatured = async (game: GameItem, nextFeatured: boolean) => {
+    if (nextFeatured && featuredSlotsFull) {
+      onNotify(
+        `All ${FEATURED_HERO_LIMIT} live Featured slots are full. Remove one first to pin "${game.title}".`,
+      );
+      return;
+    }
     setTogglingFeaturedId(game.id);
     try {
       const res = await apiFetch(`/api/admin/games/${game.id}/featured`, {
@@ -456,9 +463,9 @@ export function AdminDashboardView({
   const chartTextColor = isDark ? '#a1a1a6' : '#6e6e73';
   const chartGridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
 
-  const tabs: Array<{ id: AdminSection; label: string; icon: typeof Shield; badge?: number }> = [
+  const tabs: Array<{ id: AdminSection; label: string; icon: typeof Shield; badge?: number | string }> = [
     { id: 'analytics', label: 'Overview', icon: Shield },
-    { id: 'featured', label: 'Featured', icon: Star, badge: featuredGames.length },
+    { id: 'featured', label: 'Featured', icon: Star, badge: `${liveHeroCount}/${FEATURED_HERO_LIMIT}` },
     { id: 'games', label: 'Games Studio', icon: Gamepad2, badge: games.length },
     { id: 'users', label: 'Users & Roles', icon: Users, badge: analytics?.users.length },
     { id: 'tickets', label: 'Moderation', icon: LifeBuoy, badge: openTicketCount + reportedCount },
@@ -509,7 +516,7 @@ export function AdminDashboardView({
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{t.label}</span>
-              {typeof t.badge === 'number' && t.badge > 0 && (
+              {(typeof t.badge === 'string' || (typeof t.badge === 'number' && t.badge > 0)) && (
                 <span
                   className={`font-mono-tabular rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
                     active
@@ -531,7 +538,7 @@ export function AdminDashboardView({
           <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: 'Total Games', val: analytics.kpis.totalGames, go: 'games' as AdminSection },
-              { label: 'Featured', val: featuredGames.length, go: 'featured' as AdminSection },
+              { label: 'Featured', val: `${liveHeroCount}/${FEATURED_HERO_LIMIT}`, go: 'featured' as AdminSection },
               { label: 'Registered Users', val: analytics.kpis.totalUsers, go: 'users' as AdminSection },
               { label: 'Active Players', val: analytics.kpis.activeUsers, go: 'users' as AdminSection },
               { label: 'Open Tickets', val: analytics.kpis.openTickets, go: 'tickets' as AdminSection },
@@ -680,7 +687,7 @@ export function AdminDashboardView({
                   >
                     <span className="inline-flex items-center gap-2">
                       <Star className="h-4 w-4 text-amber-400" />
-                      Curate Featured &amp; Recommended ({featuredGames.length})
+                      Curate Featured &amp; Recommended ({liveHeroCount}/{FEATURED_HERO_LIMIT})
                     </span>
                     <span className="text-[#86868b]">→</span>
                   </button>
@@ -712,10 +719,10 @@ export function AdminDashboardView({
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-bold text-[#1d1d1f] dark:text-white">
-                  Featured Spotlight ({liveHeroCount} live · {featuredGames.length} total)
+                  Featured Spotlight ({liveHeroCount} / {FEATURED_HERO_LIMIT} live)
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6e6e73] dark:text-[#a1a1a6]">
-                  The Store &ldquo;Featured &amp; Recommended&rdquo; hero carousel shows the top {FEATURED_HERO_LIMIT} titles below. Extra pinned titles stay in reserve as backups.
+                  Only the {FEATURED_HERO_LIMIT} live titles you choose appear in the Store &ldquo;Featured &amp; Recommended&rdquo; hero carousel. Remove one to pin another.
                 </p>
               </div>
               <Sparkles className="h-5 w-5 shrink-0 text-amber-400" />
@@ -815,8 +822,13 @@ export function AdminDashboardView({
               Add to Featured
             </h2>
             <p className="mt-0.5 text-xs text-[#6e6e73] dark:text-[#a1a1a6]">
-              Search any catalogue title to pin it to the hero carousel.
+              Search any catalogue title to pin it to one of the {FEATURED_HERO_LIMIT} live hero slots.
             </p>
+            {featuredSlotsFull && (
+              <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                All {FEATURED_HERO_LIMIT} live slots are full. Remove a game on the left before pinning another.
+              </div>
+            )}
             <div className="relative mt-3">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868b]" />
               <input
@@ -843,12 +855,17 @@ export function AdminDashboardView({
                     </div>
                     <button
                       type="button"
-                      disabled={busyRow}
+                      disabled={busyRow || featuredSlotsFull}
                       onClick={() => void handleToggleFeatured(g, true)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0071e3] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#0077ed] disabled:opacity-50"
+                      title={
+                        featuredSlotsFull
+                          ? `Remove one of the ${FEATURED_HERO_LIMIT} live games first`
+                          : `Pin "${g.title}" to Featured`
+                      }
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0071e3] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#0077ed] disabled:cursor-not-allowed disabled:bg-black/15 disabled:text-[#6e6e73] dark:disabled:bg-white/10 dark:disabled:text-[#86868b]"
                     >
                       <Star className="h-3 w-3" />
-                      <span>{busyRow ? '...' : 'Pin'}</span>
+                      <span>{busyRow ? '...' : featuredSlotsFull ? 'Full' : 'Pin'}</span>
                     </button>
                   </div>
                 );

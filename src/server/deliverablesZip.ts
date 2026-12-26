@@ -575,6 +575,7 @@ export async function streamCompleteProjectZip(res: Response): Promise<void> {
   const rootDir = process.cwd();
   const safeFiles = [
     'package.json',
+    'package-lock.json',
     'tsconfig.json',
     'vite.config.ts',
     'index.html',
@@ -611,7 +612,7 @@ export async function streamCompleteProjectZip(res: Response): Promise<void> {
     }
   }
 
-  for (const sub of ['diagrams', 'uploads', 'browser-games', 'game-packages']) {
+  for (const sub of ['diagrams', 'demo', 'uploads', 'browser-games', 'game-packages']) {
     const subDir = path.resolve(rootDir, 'public', sub);
     if (fs.existsSync(subDir)) {
       archive.directory(subDir, `MTP-GAMES/web-app/public/${sub}`);
