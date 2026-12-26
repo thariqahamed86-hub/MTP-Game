@@ -37,6 +37,7 @@ import {
 } from './src/middleware/auth.ts';
 import { attachRealtimeServer } from './src/server/realtime.ts';
 import { streamCompleteProjectZip } from './src/server/deliverablesZip.ts';
+import { streamDesktopAppZip } from './src/server/desktopAppZip.ts';
 import {
   enrichGameRowIfNeeded,
   ensureNativeHeroTrailers,
@@ -915,11 +916,16 @@ async function startServer() {
         playstation: livePlayStation,
         xbox: liveXbox,
         nintendo: liveNintendo,
-        stores: buildOfficialStoreRows(game, liveSteam, {
-          playstation: livePlayStation,
-          xbox: liveXbox,
-          nintendo: liveNintendo,
-        }),
+        stores: buildOfficialStoreRows(
+          game,
+          liveSteam,
+          {
+            playstation: livePlayStation,
+            xbox: liveXbox,
+            nintendo: liveNintendo,
+          },
+          currency,
+        ),
       };
 
       officialPriceCache.set(cacheKey, {
@@ -2589,6 +2595,11 @@ async function startServer() {
   // ==================== COMPLETE PROJECT ZIP DELIVERABLE ====================
   app.get('/api/deliverables/zip', async (_req, res) => {
     await streamCompleteProjectZip(res);
+  });
+
+  // ==================== DESKTOP SOFTWARE KIT (ELECTRON + LAUNCHER) ====================
+  app.get('/api/desktop-app/zip', async (req, res) => {
+    await streamDesktopAppZip(req, res);
   });
 
   // ==================== VITE DEV / PROD STATIC SERVING ====================

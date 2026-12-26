@@ -1,5 +1,10 @@
 import type { CurrencyCode } from './catalogueLogic';
-import { validateSafeUrl } from './catalogueLogic';
+import {
+  DEFAULT_CURRENCY,
+  formatGamePrice,
+  formatOriginalGamePrice,
+  validateSafeUrl,
+} from './catalogueLogic';
 import {
   buildOfficialStoreSearchPresets,
   resolveDisplayStoreConnections,
@@ -646,6 +651,8 @@ function getPlatformSupportFlags(platforms: string[]) {
 }
 
 const STORE_SORT_ORDER: Record<StoreEcosystemKey, number> = {
+  mtp_browser: 0,
+  mtp_exe: 0.5,
   steam: 1,
   playstation: 2,
   xbox: 3,
@@ -666,6 +673,7 @@ export function buildOfficialStoreRows(
   game: Pick<GameItem, 'title' | 'developer' | 'officialStoreUrl' | 'platforms' | 'storeLinks' | 'isFree'>,
   liveSteam: LiveSteamPriceInfo | null,
   extraLive: Omit<LiveMultiStorePrices, 'steam'> = {},
+  currency: CurrencyCode = DEFAULT_CURRENCY,
 ): OfficialStoreRow[] {
   const existing = resolveDisplayStoreConnections(game);
   const presets = buildOfficialStoreSearchPresets(game.title, game.developer);
@@ -673,7 +681,7 @@ export function buildOfficialStoreRows(
 
   const rows: Array<StoreConnection & { isDirectUrl: boolean }> = existing.map((conn) => ({
     ...conn,
-    isDirectUrl: true,
+    isDirectUrl: validateSafeUrl(conn.url),
   }));
 
   const upsertRow = (
@@ -684,8 +692,16 @@ export function buildOfficialStoreRows(
   ) => {
     const idx = rows.findIndex((r) => r.platform === platform);
     if (idx >= 0) {
-      if (isDirectUrl || !rows[idx].isDirectUrl) {
-        rows[idx] = { platform, label, url, isDirectUrl };
+      const prev = rows[idx];
+      const shouldReplaceUrl = !prev.isDirectUrl && validateSafeUrl(url);
+      if (isDirectUrl || shouldReplaceUrl) {
+        rows[idx] = {
+          ...prev,
+          platform,
+          label,
+          url: shouldReplaceUrl || isDirectUrl ? url : prev.url,
+          isDirectUrl: isDirectUrl || prev.isDirectUrl,
+        };
       }
     } else {
       rows.push({ platform, label, url, isDirectUrl });
@@ -716,9 +732,55 @@ export function buildOfficialStoreRows(
     upsertRow('nintendo', 'Nintendo eShop', presets.nintendo, false);
   }
 
-  rows.sort((a, b) => (STORE_SORT_ORDER[a.platform] ?? 9) - (STORE_SORT_ORDER[b.platform] ?? 9));
+  // Ensure any price-only fixed slot still gets a usable store search link
+  const usableRows = rows
+    .filter((row) => row.platform !== 'mtp_browser' && row.platform !== 'mtp_exe')
+    .map((row) => {
+      if (validateSafeUrl(row.url)) return row;
+      const presetKey =
+        row.platform !== 'custom' && row.platform !== 'mtp_browser' && row.platform !== 'mtp_exe'
+          ? row.platform
+          : 'website';
+      return {
+        ...row,
+        url: presets[presetKey] || presets.website,
+        isDirectUrl: false,
+      };
+    });
 
-  return rows.map((row) => {
+  usableRows.sort((a, b) => (STORE_SORT_ORDER[a.platform] ?? 9) - (STORE_SORT_ORDER[b.platform] ?? 9));
+
+  return usableRows.map((row) => {
+    if (typeof row.customPriceCents === 'number' && Number.isFinite(row.customPriceCents) && row.customPriceCents >= 0) {
+      const isFreeOverride = row.customPriceCents === 0;
+      const discountPct = isFreeOverride
+        ? 0
+        : Math.max(0, Math.min(95, Math.floor(row.customDiscountPercent || 0)));
+      return {
+        platform: row.platform,
+        label: row.label,
+        url: row.url,
+        isDirectUrl: row.isDirectUrl,
+        price: {
+          kind: isFreeOverride ? 'free' : 'live',
+          initialFormatted: formatOriginalGamePrice(
+            row.customPriceCents,
+            discountPct,
+            isFreeOverride,
+            currency,
+          ),
+          finalFormatted: formatGamePrice(
+            row.customPriceCents,
+            discountPct,
+            isFreeOverride,
+            currency,
+          ),
+          discountPercent: discountPct,
+          sourceLabel: 'Admin price',
+        },
+      };
+    }
+
     if (row.platform === 'steam' && liveSteam) {
       return {
         platform: row.platform,

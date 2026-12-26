@@ -1,5 +1,17 @@
-import { validateSafeUrl } from './catalogueLogic';
-import type { GameItem, StoreConnection, StoreEcosystemKey } from '../types/mtp';
+import {
+  DEFAULT_CURRENCY,
+  formatGamePrice,
+  formatOriginalGamePrice,
+  validateSafeUrl,
+  type CurrencyCode,
+} from './catalogueLogic';
+import type {
+  ExternalStoreSlotKey,
+  GameItem,
+  MtpDirectSlotKey,
+  StoreConnection,
+  StoreEcosystemKey,
+} from '../types/mtp';
 
 export interface StoreEcosystemMeta {
   key: StoreEcosystemKey;
@@ -54,8 +66,14 @@ const ECOSYSTEM_DEFAULT_LABELS: Record<StoreEcosystemKey, string> = {
   playstation: 'PlayStation Store',
   xbox: 'Xbox Store',
   nintendo: 'Nintendo eShop',
+  mtp_browser: 'MTP Browser Game (.zip)',
+  mtp_exe: 'MTP Windows Build (.exe / .zip)',
   custom: 'Official Store',
 };
+
+export function isMtpDirectSlot(platform: StoreEcosystemKey): platform is MtpDirectSlotKey {
+  return platform === 'mtp_browser' || platform === 'mtp_exe';
+}
 
 export function detectStoreEcosystemFromUrl(url: string): StoreEcosystemKey {
   if (!validateSafeUrl(url)) return 'custom';
@@ -120,6 +138,8 @@ export function normalizeStoreConnections(raw: unknown): StoreConnection[] {
     'playstation',
     'xbox',
     'nintendo',
+    'mtp_browser',
+    'mtp_exe',
     'custom',
   ]);
   const out: StoreConnection[] = [];
@@ -129,29 +149,60 @@ export function normalizeStoreConnections(raw: unknown): StoreConnection[] {
   for (const entry of raw) {
     if (!entry || typeof entry !== 'object') continue;
     const candidate = entry as Partial<StoreConnection>;
-    if (typeof candidate.url !== 'string') continue;
-    const cleanUrl = candidate.url.trim();
-    if (!validateSafeUrl(cleanUrl)) continue;
+    const rawUrl = typeof candidate.url === 'string' ? candidate.url.trim() : '';
+    const hasValidUrl = rawUrl.length > 0 && validateSafeUrl(rawUrl);
 
-    const detected = detectStoreEcosystemFromUrl(cleanUrl);
+    const rawCustomPrice = candidate.customPriceCents;
+    const customPriceCents =
+      typeof rawCustomPrice === 'number' && Number.isFinite(rawCustomPrice) && rawCustomPrice >= 0
+        ? Math.round(rawCustomPrice)
+        : undefined;
+    const hasPriceOverride = customPriceCents !== undefined;
+
+    const rawCustomDiscount = candidate.customDiscountPercent;
+    const customDiscountPercent =
+      hasPriceOverride &&
+      typeof rawCustomDiscount === 'number' &&
+      Number.isFinite(rawCustomDiscount)
+        ? Math.max(0, Math.min(95, Math.floor(rawCustomDiscount)))
+        : undefined;
+
+    const detected = hasValidUrl ? detectStoreEcosystemFromUrl(rawUrl) : 'custom';
     const platform: StoreEcosystemKey =
       candidate.platform && validKeys.has(candidate.platform) ? candidate.platform : detected;
 
-    const urlKey = cleanUrl.toLowerCase();
-    if (seenUrls.has(urlKey)) continue;
-    if (platform !== 'custom' && seenFixedSlots.has(platform)) continue;
+    // Require a valid URL unless this is a fixed official slot carrying an admin price override
+    if (!hasValidUrl && !(hasPriceOverride && platform !== 'custom')) continue;
 
-    seenUrls.add(urlKey);
-    if (platform !== 'custom') seenFixedSlots.add(platform);
+    if (hasValidUrl) {
+      const urlKey = rawUrl.toLowerCase();
+      if (seenUrls.has(urlKey)) continue;
+      seenUrls.add(urlKey);
+    }
+    if (platform !== 'custom') {
+      if (seenFixedSlots.has(platform)) continue;
+      seenFixedSlots.add(platform);
+    }
 
     const rawLabel = typeof candidate.label === 'string' ? candidate.label.trim() : '';
-    const label = (rawLabel || inferStoreLabelFromUrl(cleanUrl, platform)).slice(0, 64);
+    const label = (
+      rawLabel ||
+      (hasValidUrl ? inferStoreLabelFromUrl(rawUrl, platform) : ECOSYSTEM_DEFAULT_LABELS[platform])
+    ).slice(0, 64);
 
-    out.push({
+    const normalizedEntry: StoreConnection = {
       platform,
       label,
-      url: cleanUrl,
-    });
+      url: hasValidUrl ? rawUrl : '',
+    };
+    if (hasPriceOverride) {
+      normalizedEntry.customPriceCents = customPriceCents;
+      if (customDiscountPercent !== undefined && customDiscountPercent > 0) {
+        normalizedEntry.customDiscountPercent = customDiscountPercent;
+      }
+    }
+
+    out.push(normalizedEntry);
     if (out.length >= 16) break;
   }
 
@@ -185,7 +236,7 @@ export function pickPrimaryStoreUrl(
 export function buildOfficialStoreSearchPresets(
   title: string,
   developer?: string,
-): Record<Exclude<StoreEcosystemKey, 'custom'>, string> {
+): Record<ExternalStoreSlotKey, string> {
   const cleanTitle = (title || 'MTP Game').trim();
   const q = encodeURIComponent(cleanTitle);
   const webQuery = encodeURIComponent(`${cleanTitle} ${developer || ''} official site`.trim());
@@ -207,16 +258,24 @@ export function buildOfficialStoreSearchPresets(
 export function resolveDisplayStoreConnections(
   game: Pick<GameItem, 'title' | 'officialStoreUrl' | 'platforms' | 'storeLinks'>,
 ): StoreConnection[] {
-  const normalized = normalizeStoreConnections(game.storeLinks ?? []);
+  const normalized = normalizeStoreConnections(game.storeLinks ?? []).filter(
+    (item) => !isMtpDirectSlot(item.platform),
+  );
   const result = [...normalized];
   const hasUrl = (url: string) =>
-    result.some((item) => item.url.toLowerCase() === url.toLowerCase());
+    result.some((item) => item.url && item.url.toLowerCase() === url.toLowerCase());
   const hasPlatform = (platform: StoreEcosystemKey) =>
     result.some((item) => item.platform === platform);
 
   if (validateSafeUrl(game.officialStoreUrl) && !hasUrl(game.officialStoreUrl)) {
     const detected = detectStoreEcosystemFromUrl(game.officialStoreUrl);
-    if (!hasPlatform(detected) || detected === 'custom') {
+    const existingIdx = detected !== 'custom' ? result.findIndex((item) => item.platform === detected) : -1;
+    if (existingIdx >= 0 && !result[existingIdx].url) {
+      result[existingIdx] = {
+        ...result[existingIdx],
+        url: game.officialStoreUrl.trim(),
+      };
+    } else if (!hasPlatform(detected) || detected === 'custom') {
       result.unshift({
         platform: detected,
         label: inferStoreLabelFromUrl(game.officialStoreUrl, detected),
@@ -226,4 +285,65 @@ export function resolveDisplayStoreConnections(
   }
 
   return result;
+}
+
+export interface MtpDirectPriceDisplay {
+  hasOverride: boolean;
+  isFree: boolean;
+  priceCents: number;
+  discountPercent: number;
+  initialFormatted: string | null;
+  finalFormatted: string;
+  sourceLabel: string;
+}
+
+export function resolveMtpDirectPrice(
+  game: Pick<GameItem, 'storeLinks' | 'priceCents' | 'discountPercent' | 'isFree'>,
+  slot: MtpDirectSlotKey,
+  currency: CurrencyCode = DEFAULT_CURRENCY,
+): MtpDirectPriceDisplay {
+  const override = (game.storeLinks ?? []).find(
+    (item) =>
+      item.platform === slot &&
+      typeof item.customPriceCents === 'number' &&
+      Number.isFinite(item.customPriceCents) &&
+      item.customPriceCents >= 0,
+  );
+  if (override && typeof override.customPriceCents === 'number') {
+    const cents = Math.round(override.customPriceCents);
+    const isFree = cents === 0;
+    const discountPercent = isFree
+      ? 0
+      : Math.max(0, Math.min(95, Math.floor(override.customDiscountPercent || 0)));
+    return {
+      hasOverride: true,
+      isFree,
+      priceCents: cents,
+      discountPercent,
+      initialFormatted: formatOriginalGamePrice(cents, discountPercent, isFree, currency),
+      finalFormatted: formatGamePrice(cents, discountPercent, isFree, currency),
+      sourceLabel:
+        slot === 'mtp_browser'
+          ? 'MTP price · HTML5 / .zip'
+          : 'MTP price · Windows .exe / .zip',
+    };
+  }
+
+  const baseCents = Math.max(0, Math.round(game.priceCents || 0));
+  const isFree = Boolean(game.isFree) || baseCents === 0;
+  const discountPercent = isFree
+    ? 0
+    : Math.max(0, Math.min(95, Math.floor(game.discountPercent || 0)));
+  return {
+    hasOverride: false,
+    isFree,
+    priceCents: baseCents,
+    discountPercent,
+    initialFormatted: formatOriginalGamePrice(baseCents, discountPercent, isFree, currency),
+    finalFormatted: formatGamePrice(baseCents, discountPercent, isFree, currency),
+    sourceLabel:
+      slot === 'mtp_browser'
+        ? 'MTP direct · Instant browser play'
+        : 'MTP direct · Verified desktop installer',
+  };
 }

@@ -26,6 +26,8 @@ import { Splice3DGameModal } from './components/Splice3DGameModal';
 import { AiConciergeDrawer } from './components/AiConciergeDrawer';
 import { MtpLogo } from './components/BrandMark';
 import { CurrencySelector } from './components/CurrencySelector';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { CurrencyProvider } from './context/CurrencyContext';
 import type { CatalogueQuery } from './utils/catalogueLogic';
 import {
@@ -803,6 +805,7 @@ export default function App() {
                 Download the complete MTP Games source bundle or switch between Obsidian Dark and Ceramic Light display modes.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <PWAInstallButton variant="footer" />
                 <a
                   href="/api/deliverables/zip"
                   download="MTP-GAMES-COMPLETE-PROJECT.zip"
@@ -999,6 +1002,7 @@ export default function App() {
           </button>
         </div>
       )}
+      <OfflineIndicator />
     </div>
     </CurrencyProvider>
   );

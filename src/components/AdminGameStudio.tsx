@@ -45,19 +45,33 @@ import {
   ADMIN_PLATFORMS,
   buildAdminGamePayload,
   createEmptyAdminGameForm,
+  formatUsdCentsToCurrencyInput,
   gameToAdminFormState,
   type AdminGameFormState,
 } from '../utils/adminGameForm';
-import { formatGamePrice, validateGameInput, validateSafeUrl } from '../utils/catalogueLogic';
+import {
+  convertCurrencyInputToUsdCents,
+  formatGamePrice,
+  validateGameInput,
+  validateSafeUrl,
+} from '../utils/catalogueLogic';
 import { classifyTrailerUrl, formatResolutionTier, isSafeMediaUrl } from '../utils/mediaHelpers';
 import {
   OFFICIAL_STORE_SLOTS,
   buildOfficialStoreSearchPresets,
   inferStoreLabelFromUrl,
+  isMtpDirectSlot,
   pickPrimaryStoreUrl,
 } from '../utils/storeConnections';
 import { ResilientImage } from './BrandMark';
-import type { GameItem, StoreConnection, StoreEcosystemKey, SystemSpecs } from '../types/mtp';
+import type {
+  ExternalStoreSlotKey,
+  GameItem,
+  MtpDirectSlotKey,
+  StoreConnection,
+  StoreEcosystemKey,
+  SystemSpecs,
+} from '../types/mtp';
 
 export interface AdminStudioEditTarget {
   gameId: number;
@@ -116,6 +130,9 @@ export function AdminGameStudio({
   const [editTrailerPoster, setEditTrailerPoster] = useState('');
   const [customStoreLabelDraft, setCustomStoreLabelDraft] = useState('');
   const [customStoreUrlDraft, setCustomStoreUrlDraft] = useState('');
+  const [storePriceDrafts, setStorePriceDrafts] = useState<
+    Partial<Record<Exclude<StoreEcosystemKey, 'custom'>, string>>
+  >({});
   const [previewDimensions, setPreviewDimensions] = useState<Record<string, { w: number; h: number }>>({});
   const [zipBundleInfo, setZipBundleInfo] = useState<{ fileCount: number; sizeBytes: number } | null>(null);
   const [desktopPkgInfo, setDesktopPkgInfo] = useState<{
@@ -421,6 +438,7 @@ export function AdminGameStudio({
 
   const handleEditGame = (game: GameItem) => {
     setForm(gameToAdminFormState(game, currency));
+    setStorePriceDrafts({});
     setZipBundleInfo(null);
     setDesktopPkgInfo(null);
     setEditingTrailerIdx(null);
@@ -429,10 +447,15 @@ export function AdminGameStudio({
   };
 
   useEffect(() => {
+    setStorePriceDrafts({});
+  }, [currency]);
+
+  useEffect(() => {
     if (!initialEditTarget) return;
     const match = games.find((g) => g.id === initialEditTarget.gameId);
     if (!match) return;
     setForm(gameToAdminFormState(match, currency));
+    setStorePriceDrafts({});
     setZipBundleInfo(null);
     setDesktopPkgInfo(null);
     setEditingTrailerIdx(null);
@@ -450,6 +473,7 @@ export function AdminGameStudio({
 
   const handleResetForm = () => {
     setForm(createEmptyAdminGameForm());
+    setStorePriceDrafts({});
     setZipBundleInfo(null);
     setDesktopPkgInfo(null);
     setScreenshotUrlDraft('');
@@ -493,21 +517,127 @@ export function AdminGameStudio({
     }
   };
 
-  const getStoreSlotValue = (key: StoreEcosystemKey) =>
-    form.storeLinks.find((c) => c.platform === key)?.url || '';
+  const getStoreSlot = (key: StoreEcosystemKey) =>
+    form.storeLinks.find((c) => c.platform === key);
 
-  const updateStoreSlotUrl = (key: Exclude<StoreEcosystemKey, 'custom'>, label: string, rawUrl: string) => {
+  const getStoreSlotValue = (key: StoreEcosystemKey) => getStoreSlot(key)?.url || '';
+
+  const getStoreSlotPriceDraft = (key: Exclude<StoreEcosystemKey, 'custom'>): string => {
+    if (Object.prototype.hasOwnProperty.call(storePriceDrafts, key)) {
+      return storePriceDrafts[key] ?? '';
+    }
+    const existing = getStoreSlot(key);
+    if (typeof existing?.customPriceCents !== 'number' || !Number.isFinite(existing.customPriceCents)) {
+      return '';
+    }
+    return existing.customPriceCents <= 0
+      ? '0'
+      : formatUsdCentsToCurrencyInput(existing.customPriceCents, currency);
+  };
+
+  const updateStoreSlotUrl = (key: ExternalStoreSlotKey, label: string, rawUrl: string) => {
     setForm((prev) => {
+      const existing = prev.storeLinks.find((c) => c.platform === key);
       const others = prev.storeLinks.filter((c) => c.platform !== key);
-      const nextLinks: StoreConnection[] = rawUrl.trim()
-        ? [{ platform: key, label, url: rawUrl }, ...others]
-        : others;
-      const validLinks = nextLinks.filter((c) => validateSafeUrl(c.url.trim()));
+      const hasOverride = typeof existing?.customPriceCents === 'number';
+      const nextLinks: StoreConnection[] =
+        rawUrl.trim() || hasOverride
+          ? [
+              {
+                ...(existing || {}),
+                platform: key,
+                label: existing?.label || label,
+                url: rawUrl,
+              },
+              ...others,
+            ]
+          : others;
+      const validLinks = nextLinks.filter(
+        (c) => !isMtpDirectSlot(c.platform) && validateSafeUrl(c.url.trim()),
+      );
       return {
         ...prev,
         storeLinks: nextLinks,
         officialStoreUrl: validLinks.length > 0 ? pickPrimaryStoreUrl(validLinks, '') : '',
       };
+    });
+  };
+
+  const updateStoreSlotPrice = (
+    key: Exclude<StoreEcosystemKey, 'custom'>,
+    label: string,
+    rawPrice: string,
+  ) => {
+    setStorePriceDrafts((prev) => ({ ...prev, [key]: rawPrice }));
+    const trimmed = rawPrice.trim();
+    setForm((prev) => {
+      const existing = prev.storeLinks.find((c) => c.platform === key);
+      const others = prev.storeLinks.filter((c) => c.platform !== key);
+      if (trimmed === '') {
+        if (existing && existing.url.trim()) {
+          const { customPriceCents: _p, customDiscountPercent: _d, ...rest } = existing;
+          return { ...prev, storeLinks: [rest, ...others] };
+        }
+        return { ...prev, storeLinks: others };
+      }
+      const parsed = Number(trimmed);
+      if (!Number.isFinite(parsed) || parsed < 0) return prev;
+      const nextCents = parsed === 0 ? 0 : convertCurrencyInputToUsdCents(parsed, currency);
+      const nextEntry: StoreConnection = {
+        platform: key,
+        label: existing?.label || label,
+        url: existing?.url || '',
+        customPriceCents: nextCents,
+      };
+      if (nextCents > 0 && typeof existing?.customDiscountPercent === 'number' && existing.customDiscountPercent > 0) {
+        nextEntry.customDiscountPercent = existing.customDiscountPercent;
+      }
+      return { ...prev, storeLinks: [nextEntry, ...others] };
+    });
+  };
+
+  const updateStoreSlotDiscount = (
+    key: Exclude<StoreEcosystemKey, 'custom'>,
+    label: string,
+    rawDiscount: string,
+  ) => {
+    const trimmed = rawDiscount.trim();
+    const clamped = trimmed === '' ? 0 : Math.max(0, Math.min(95, Math.floor(Number(trimmed) || 0)));
+    setForm((prev) => {
+      const existing = prev.storeLinks.find((c) => c.platform === key);
+      if (!existing || typeof existing.customPriceCents !== 'number' || existing.customPriceCents <= 0) {
+        return prev;
+      }
+      const others = prev.storeLinks.filter((c) => c.platform !== key);
+      const nextEntry: StoreConnection = {
+        ...existing,
+        platform: key,
+        label: existing.label || label,
+      };
+      if (clamped > 0) {
+        nextEntry.customDiscountPercent = clamped;
+      } else {
+        delete nextEntry.customDiscountPercent;
+      }
+      return { ...prev, storeLinks: [nextEntry, ...others] };
+    });
+  };
+
+  const clearStoreSlotPrice = (key: Exclude<StoreEcosystemKey, 'custom'>) => {
+    setStorePriceDrafts((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    setForm((prev) => {
+      const existing = prev.storeLinks.find((c) => c.platform === key);
+      if (!existing) return prev;
+      const others = prev.storeLinks.filter((c) => c.platform !== key);
+      if (existing.url.trim()) {
+        const { customPriceCents: _p, customDiscountPercent: _d, ...rest } = existing;
+        return { ...prev, storeLinks: [rest, ...others] };
+      }
+      return { ...prev, storeLinks: others };
     });
   };
 
@@ -558,10 +688,16 @@ export function AdminGameStudio({
       const nextLinks = [...prev.storeLinks];
       let added = 0;
       for (const slot of orderedStoreSlots) {
-        const key = slot.key as Exclude<StoreEcosystemKey, 'custom'>;
+        const key = slot.key as ExternalStoreSlotKey;
         const existingIdx = nextLinks.findIndex((c) => c.platform === key);
         if (existingIdx < 0 || !nextLinks[existingIdx].url.trim()) {
-          const entry: StoreConnection = { platform: key, label: slot.label, url: presets[key] };
+          const prevEntry = existingIdx >= 0 ? nextLinks[existingIdx] : undefined;
+          const entry: StoreConnection = {
+            ...(prevEntry || {}),
+            platform: key,
+            label: prevEntry?.label || slot.label,
+            url: presets[key],
+          };
           if (existingIdx >= 0) nextLinks[existingIdx] = entry;
           else nextLinks.push(entry);
           added += 1;
@@ -578,7 +714,9 @@ export function AdminGameStudio({
     });
   };
 
-  const connectedStoreCount = form.storeLinks.filter((c) => validateSafeUrl(c.url.trim())).length;
+  const connectedStoreCount = form.storeLinks.filter(
+    (c) => !isMtpDirectSlot(c.platform) && validateSafeUrl(c.url.trim()),
+  ).length;
   const customStoreLinks = form.storeLinks.filter((c) => c.platform === 'custom');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -618,6 +756,7 @@ export function AdminGameStudio({
       await Promise.all([onRefreshCatalogue(), onReloadAnalytics()]);
       if (isEditing) {
         setForm(gameToAdminFormState(data.game as GameItem, currency));
+        setStorePriceDrafts({});
         onNotify(`Saved all changes for "${data.game.title}".`);
       } else {
         handleResetForm();
@@ -690,6 +829,82 @@ export function AdminGameStudio({
   const hasValidDownloadPkg = isValidDownloadPackageUrl(form.downloadPackageUrl);
   const hasAnyGameFile = hasValidBrowserZip || hasValidDownloadPkg;
 
+  const renderMtpPriceRow = (
+    slotKey: MtpDirectSlotKey,
+    label: string,
+    defaultLabel: string,
+    accentClass: string,
+  ) => {
+    const slotEntry = getStoreSlot(slotKey);
+    const priceDraft = getStoreSlotPriceDraft(slotKey);
+    const hasPriceOverride = typeof slotEntry?.customPriceCents === 'number';
+    const isPaidOverride = hasPriceOverride && (slotEntry?.customPriceCents ?? 0) > 0;
+    const discountValue = isPaidOverride ? String(slotEntry?.customDiscountPercent ?? 0) : '';
+    const fallbackHint = form.isFree
+      ? 'Uses game price (Free)'
+      : `Uses game price (${meta.symbol}${form.priceInput || '0'})`;
+
+    return (
+      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+        <span className={`text-[11px] font-medium ${accentClass}`}>
+          {label} ({meta.code} {meta.symbol})
+        </span>
+        <div className="relative w-44 min-w-[140px] flex-1 sm:flex-none">
+          <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-zinc-400">
+            {meta.symbol}
+          </span>
+          <input
+            id={`store-price-${slotKey}`}
+            data-testid={`store-price-${slotKey}`}
+            type="number"
+            min="0"
+            step={meta.decimals === 0 ? '1' : '0.01'}
+            aria-label={`${defaultLabel} price (${meta.code})`}
+            value={priceDraft}
+            onChange={(e) => updateStoreSlotPrice(slotKey, defaultLabel, e.target.value)}
+            placeholder={fallbackHint}
+            className="h-8 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none dark:border-zinc-700 dark:bg-[#10101A] dark:text-white dark:placeholder:text-zinc-500"
+          />
+        </div>
+        <div className="relative w-[72px] shrink-0">
+          <input
+            id={`store-discount-${slotKey}`}
+            data-testid={`store-discount-${slotKey}`}
+            type="number"
+            min="0"
+            max="95"
+            step="1"
+            disabled={!isPaidOverride}
+            aria-label={`${defaultLabel} discount percent`}
+            value={discountValue}
+            onChange={(e) => updateStoreSlotDiscount(slotKey, defaultLabel, e.target.value)}
+            placeholder="0"
+            className="h-8 w-full rounded-md border border-zinc-300 bg-white pl-2 pr-5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-[#10101A] dark:text-white dark:placeholder:text-zinc-500"
+          />
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-400">
+            %
+          </span>
+        </div>
+        {hasPriceOverride && (
+          <>
+            <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+              {slotEntry?.customPriceCents === 0 ? 'Free' : 'Custom'}
+            </span>
+            <button
+              type="button"
+              onClick={() => clearStoreSlotPrice(slotKey)}
+              title={`Reset ${defaultLabel} to base game price`}
+              aria-label={`Reset ${defaultLabel} price to base game price`}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-red-400/60 hover:text-red-500 dark:border-zinc-700 dark:bg-[#10101A] dark:text-zinc-400 dark:hover:text-red-400"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </>
+        )}
+      </div>
+    );
+  };
+
   const renderBrowserZipSection = () => (
     <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-[#07070B]">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -699,7 +914,7 @@ export function AdminGameStudio({
             <span>Game File (.zip / .exe)</span>
           </h3>
           <p className="text-[11px] text-zinc-500">
-            Upload an HTML5/WebGL .zip (plays live in browser) or a Windows .zip/.exe build (verified SHA-256 download, up to 100 MB).
+            Upload an HTML5/WebGL .zip (plays live in browser) or a Windows .zip/.exe build (verified SHA-256 download, up to 100 MB), and set optional MTP direct prices (0 = Free).
           </p>
         </div>
         <button
@@ -759,6 +974,12 @@ export function AdminGameStudio({
             </button>
           )}
         </div>
+        {renderMtpPriceRow(
+          'mtp_browser',
+          'MTP Browser Game Price',
+          'MTP Browser Game (.zip)',
+          'text-teal-600 dark:text-teal-400',
+        )}
         {hasValidBrowserZip && (
           <p className="font-mono-tabular text-[11px] text-teal-600 dark:text-teal-400">
             Ready to play in browser
@@ -806,6 +1027,12 @@ export function AdminGameStudio({
             </button>
           )}
         </div>
+        {renderMtpPriceRow(
+          'mtp_exe',
+          'MTP .exe / Build Price',
+          'MTP Windows Build (.exe / .zip)',
+          'text-violet-600 dark:text-violet-400',
+        )}
         {hasValidDownloadPkg && (
           <p className="font-mono-tabular text-[11px] text-violet-600 dark:text-violet-400">
             Desktop build attached
@@ -1017,7 +1244,7 @@ export function AdminGameStudio({
                       </span>
                     </div>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      Paste direct links for Steam, PlayStation, Xbox, Nintendo, Epic, or the official site. Empty slots still auto-fetch live prices where available.
+                      Paste direct links and optional price overrides ({meta.code} {meta.symbol}) per store. Leave a store&apos;s price blank to keep auto-fetching its live official price (enter 0 for Free).
                     </p>
                   </div>
                   <button
@@ -1032,11 +1259,21 @@ export function AdminGameStudio({
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {orderedStoreSlots.map((slot) => {
-                    const key = slot.key as Exclude<StoreEcosystemKey, 'custom'>;
-                    const value = getStoreSlotValue(key);
+                    const key = slot.key as ExternalStoreSlotKey;
+                    const slotEntry = getStoreSlot(key);
+                    const value = slotEntry?.url || '';
                     const valid = validateSafeUrl(value.trim());
+                    const priceDraft = getStoreSlotPriceDraft(key);
+                    const hasPriceOverride = typeof slotEntry?.customPriceCents === 'number';
+                    const isPaidOverride = hasPriceOverride && (slotEntry?.customPriceCents ?? 0) > 0;
+                    const discountValue = isPaidOverride
+                      ? String(slotEntry?.customDiscountPercent ?? 0)
+                      : '';
                     return (
-                      <div key={slot.key}>
+                      <div
+                        key={slot.key}
+                        className="rounded-lg border border-zinc-200/80 bg-white/60 p-2.5 dark:border-zinc-800/80 dark:bg-[#0B0B12]"
+                      >
                         <label
                           htmlFor={`store-slot-${slot.key}`}
                           className="mb-1 flex items-center justify-between text-[11px] font-medium text-zinc-600 dark:text-zinc-400"
@@ -1045,17 +1282,24 @@ export function AdminGameStudio({
                             {renderSlotIcon(key)}
                             <span>{slot.label}</span>
                           </span>
-                          {valid && (
-                            <a
-                              href={value.trim()}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-0.5 text-[10px] text-violet-500 hover:underline"
-                            >
-                              <span>Test</span>
-                              <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
+                          <span className="inline-flex items-center gap-2">
+                            {hasPriceOverride && (
+                              <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                {slotEntry?.customPriceCents === 0 ? 'Free' : 'Custom'}
+                              </span>
+                            )}
+                            {valid && (
+                              <a
+                                href={value.trim()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-0.5 text-[10px] text-violet-500 hover:underline"
+                              >
+                                <span>Test</span>
+                                <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            )}
+                          </span>
                         </label>
                         <input
                           id={`store-slot-${slot.key}`}
@@ -1063,8 +1307,57 @@ export function AdminGameStudio({
                           value={value}
                           onChange={(e) => updateStoreSlotUrl(key, slot.label, e.target.value)}
                           placeholder={slot.placeholder}
-                          className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none dark:border-zinc-700 dark:bg-[#10101A] dark:text-white dark:placeholder:text-zinc-600"
+                          className="h-8 w-full rounded-md border border-zinc-300 bg-white px-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none dark:border-zinc-700 dark:bg-[#10101A] dark:text-white dark:placeholder:text-zinc-600"
                         />
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          <div className="relative min-w-0 flex-1">
+                            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-zinc-400">
+                              {meta.symbol}
+                            </span>
+                            <input
+                              id={`store-price-${slot.key}`}
+                              data-testid={`store-price-${slot.key}`}
+                              type="number"
+                              min="0"
+                              step={meta.decimals === 0 ? '1' : '0.01'}
+                              aria-label={`${slot.label} price override (${meta.code})`}
+                              value={priceDraft}
+                              onChange={(e) => updateStoreSlotPrice(key, slot.label, e.target.value)}
+                              placeholder="Auto (live price)"
+                              className="h-8 w-full rounded-md border border-zinc-300 bg-white pl-6 pr-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none dark:border-zinc-700 dark:bg-[#10101A] dark:text-white dark:placeholder:text-zinc-500"
+                            />
+                          </div>
+                          <div className="relative w-[70px] shrink-0">
+                            <input
+                              id={`store-discount-${slot.key}`}
+                              data-testid={`store-discount-${slot.key}`}
+                              type="number"
+                              min="0"
+                              max="95"
+                              step="1"
+                              disabled={!isPaidOverride}
+                              aria-label={`${slot.label} discount percent`}
+                              value={discountValue}
+                              onChange={(e) => updateStoreSlotDiscount(key, slot.label, e.target.value)}
+                              placeholder="0"
+                              className="h-8 w-full rounded-md border border-zinc-300 bg-white pl-2 pr-5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-[#10101A] dark:text-white dark:placeholder:text-zinc-500"
+                            />
+                            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-400">
+                              %
+                            </span>
+                          </div>
+                          {hasPriceOverride && (
+                            <button
+                              type="button"
+                              onClick={() => clearStoreSlotPrice(key)}
+                              title={`Reset ${slot.label} to auto live price`}
+                              aria-label={`Reset ${slot.label} price to auto live price`}
+                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-red-400/60 hover:text-red-500 dark:border-zinc-700 dark:bg-[#10101A] dark:text-zinc-400 dark:hover:text-red-400"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}

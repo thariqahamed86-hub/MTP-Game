@@ -65,6 +65,7 @@ import {
   buildOfficialStoreRows,
   type OfficialPricesResponse,
 } from '../utils/officialStorePricing';
+import { resolveMtpDirectPrice } from '../utils/storeConnections';
 import type {
   GameItem,
   GameReview,
@@ -198,8 +199,19 @@ export function GameDetailView({
 
   const officialStoreRows = useMemo(() => {
     if (activeOfficialPrices?.stores?.length) return activeOfficialPrices.stores;
-    return buildOfficialStoreRows(detailGame, null);
-  }, [activeOfficialPrices, detailGame]);
+    return buildOfficialStoreRows(detailGame, null, {}, currency);
+  }, [activeOfficialPrices, detailGame, currency]);
+
+  const hasBrowserGameFile = isPlayableBrowserGame(detailGame.slug, detailGame.browserGameUrl);
+  const hasDesktopBuildFile = isValidDownloadPackageUrl(detailGame.downloadPackageUrl || '');
+  const mtpBrowserPrice = useMemo(
+    () => resolveMtpDirectPrice(detailGame, 'mtp_browser', currency),
+    [detailGame, currency],
+  );
+  const mtpExePrice = useMemo(
+    () => resolveMtpDirectPrice(detailGame, 'mtp_exe', currency),
+    [detailGame, currency],
+  );
 
   const liveSteam = activeOfficialPrices?.steam ?? null;
   const primaryOfficialUrl =
@@ -855,14 +867,17 @@ export function GameDetailView({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  {isPlayableBrowserGame(detailGame.slug, detailGame.browserGameUrl) && onPlayBrowserGame && (
+                  {hasBrowserGameFile && onPlayBrowserGame && (
                     <button
                       type="button"
                       onClick={() => onPlayBrowserGame(detailGame)}
                       className="inline-flex h-11 items-center gap-2 rounded-full bg-rose-600 px-6 text-xs font-bold text-white shadow-md transition-all duration-150 hover:bg-rose-500"
                     >
                       <Play className="h-4 w-4 fill-current" />
-                      <span>Play in Browser Now</span>
+                      <span>
+                        Play in Browser Now
+                        {mtpBrowserPrice.hasOverride ? ` · ${mtpBrowserPrice.finalFormatted}` : ''}
+                      </span>
                     </button>
                   )}
 
@@ -877,7 +892,7 @@ export function GameDetailView({
                     </button>
                   )}
 
-                  {isValidDownloadPackageUrl(detailGame.downloadPackageUrl || '') && (
+                  {hasDesktopBuildFile && (
                     <a
                       href={detailGame.downloadPackageUrl}
                       download
@@ -886,6 +901,7 @@ export function GameDetailView({
                       <Download className="h-4 w-4" />
                       <span>
                         Download Windows Build (.{getPackageFileExt(detailGame.downloadPackageUrl || '')})
+                        {mtpExePrice.hasOverride ? ` · ${mtpExePrice.finalFormatted}` : ''}
                       </span>
                     </a>
                   )}
@@ -921,12 +937,124 @@ export function GameDetailView({
                 </div>
               </div>
 
-              {/* Official Storefronts & Live Prices */}
-              {officialStoreRows.length > 0 && (
+              {/* MTP Direct Builds & Official Storefronts */}
+              {(officialStoreRows.length > 0 || hasBrowserGameFile || hasDesktopBuildFile || mtpBrowserPrice.hasOverride || mtpExePrice.hasOverride) && (
                 <div
                   data-testid="official-store-rows"
                   className="mt-5 divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.07] bg-black/[0.015] dark:divide-white/[0.07] dark:border-white/[0.08] dark:bg-white/[0.02]"
                 >
+                  {(hasBrowserGameFile || mtpBrowserPrice.hasOverride) && (
+                    <div
+                      data-testid="official-store-row-mtp_browser"
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-300">
+                          <Play className="h-4 w-4 fill-current" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#1d1d1f] dark:text-white">
+                            MTP Browser Game (.zip / HTML5)
+                          </p>
+                          <p className="truncate text-[11px] text-[#6e6e73] dark:text-[#86868b]">
+                            {mtpBrowserPrice.sourceLabel}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                        <div className="flex items-baseline gap-2 text-right">
+                          {mtpBrowserPrice.isFree ? (
+                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                              Free
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-baseline gap-2 font-mono-tabular">
+                              {mtpBrowserPrice.discountPercent > 0 && mtpBrowserPrice.initialFormatted && (
+                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                                  -{mtpBrowserPrice.discountPercent}%
+                                </span>
+                              )}
+                              {mtpBrowserPrice.discountPercent > 0 && mtpBrowserPrice.initialFormatted && (
+                                <span className="text-[11px] text-[#86868b] line-through">
+                                  {mtpBrowserPrice.initialFormatted}
+                                </span>
+                              )}
+                              <span className="text-xs font-bold text-[#1d1d1f] dark:text-white">
+                                {mtpBrowserPrice.finalFormatted}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                        {hasBrowserGameFile && onPlayBrowserGame && (
+                          <button
+                            type="button"
+                            onClick={() => onPlayBrowserGame(detailGame)}
+                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-teal-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-teal-500"
+                          >
+                            <Play className="h-3 w-3 fill-current" />
+                            <span>Play</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {(hasDesktopBuildFile || mtpExePrice.hasOverride) && (
+                    <div
+                      data-testid="official-store-row-mtp_exe"
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-300">
+                          <Download className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#1d1d1f] dark:text-white">
+                            MTP Windows Build (.{hasDesktopBuildFile ? getPackageFileExt(detailGame.downloadPackageUrl || '') : 'exe'})
+                          </p>
+                          <p className="truncate text-[11px] text-[#6e6e73] dark:text-[#86868b]">
+                            {mtpExePrice.sourceLabel}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                        <div className="flex items-baseline gap-2 text-right">
+                          {mtpExePrice.isFree ? (
+                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                              Free
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-baseline gap-2 font-mono-tabular">
+                              {mtpExePrice.discountPercent > 0 && mtpExePrice.initialFormatted && (
+                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                                  -{mtpExePrice.discountPercent}%
+                                </span>
+                              )}
+                              {mtpExePrice.discountPercent > 0 && mtpExePrice.initialFormatted && (
+                                <span className="text-[11px] text-[#86868b] line-through">
+                                  {mtpExePrice.initialFormatted}
+                                </span>
+                              )}
+                              <span className="text-xs font-bold text-[#1d1d1f] dark:text-white">
+                                {mtpExePrice.finalFormatted}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                        {hasDesktopBuildFile && (
+                          <a
+                            href={detailGame.downloadPackageUrl}
+                            download
+                            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-violet-600 px-3 text-[11px] font-semibold text-white transition-colors hover:bg-violet-500"
+                          >
+                            <Download className="h-3 w-3" />
+                            <span>Download</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {officialStoreRows.map((store) => (
                     <div
                       key={`${store.platform}-${store.url}`}
@@ -1395,7 +1523,7 @@ export function GameDetailView({
               </dl>
 
               <div className="space-y-2 pt-1">
-                {isValidDownloadPackageUrl(detailGame.downloadPackageUrl || '') && (
+                {hasDesktopBuildFile && (
                   <a
                     href={detailGame.downloadPackageUrl}
                     download
@@ -1403,6 +1531,7 @@ export function GameDetailView({
                   >
                     <span>
                       Download Desktop Build (.{getPackageFileExt(detailGame.downloadPackageUrl || '')})
+                      {mtpExePrice.hasOverride ? ` · ${mtpExePrice.finalFormatted}` : ''}
                     </span>
                     <Download className="h-3.5 w-3.5" />
                   </a>

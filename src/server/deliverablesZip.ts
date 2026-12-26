@@ -595,15 +595,27 @@ export async function streamCompleteProjectZip(res: Response): Promise<void> {
     archive.directory(srcDir, 'MTP-GAMES/web-app/src');
   }
 
-  const logoRel = 'public/assets/aistudio/7610bf78-35ed-427a-b164-e57104b23fcf_48c35bc6.jpg';
-  const logoAbs = path.resolve(rootDir, logoRel);
-  if (fs.existsSync(logoAbs)) {
-    archive.file(logoAbs, { name: `MTP-GAMES/web-app/${logoRel}` });
+  const publicAssetFiles = [
+    'public/assets/aistudio/7610bf78-35ed-427a-b164-e57104b23fcf_48c35bc6.jpg',
+    'public/favicon.ico',
+    'public/apple-touch-icon.png',
+    'public/pwa-192x192.png',
+    'public/pwa-512x512.png',
+    'public/pwa-maskable-512x512.png',
+    'public/diagrams.html',
+  ];
+  for (const rel of publicAssetFiles) {
+    const abs = path.resolve(rootDir, rel);
+    if (fs.existsSync(abs)) {
+      archive.file(abs, { name: `MTP-GAMES/web-app/${rel}` });
+    }
   }
 
-  const uploadsDir = path.resolve(rootDir, 'public', 'uploads');
-  if (fs.existsSync(uploadsDir)) {
-    archive.directory(uploadsDir, 'MTP-GAMES/web-app/public/uploads');
+  for (const sub of ['diagrams', 'uploads', 'browser-games', 'game-packages']) {
+    const subDir = path.resolve(rootDir, 'public', sub);
+    if (fs.existsSync(subDir)) {
+      archive.directory(subDir, `MTP-GAMES/web-app/public/${sub}`);
+    }
   }
 
   await archive.finalize();

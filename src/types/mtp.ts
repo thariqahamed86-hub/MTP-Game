@@ -43,12 +43,19 @@ export type StoreEcosystemKey =
   | 'playstation'
   | 'xbox'
   | 'nintendo'
+  | 'mtp_browser'
+  | 'mtp_exe'
   | 'custom';
+
+export type MtpDirectSlotKey = 'mtp_browser' | 'mtp_exe';
+export type ExternalStoreSlotKey = Exclude<StoreEcosystemKey, 'custom' | MtpDirectSlotKey>;
 
 export interface StoreConnection {
   platform: StoreEcosystemKey;
   label: string;
   url: string;
+  customPriceCents?: number;
+  customDiscountPercent?: number;
 }
 
 export interface GameItem {

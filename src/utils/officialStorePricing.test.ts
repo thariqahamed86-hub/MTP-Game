@@ -301,3 +301,69 @@ test('sanitizeCurrencyParam allows only supported currencies', () => {
   assert.equal(sanitizeCurrencyParam('JPY'), 'JPY');
   assert.equal(sanitizeCurrencyParam('invalid'), 'INR');
 });
+
+test('buildOfficialStoreRows applies per-store Admin price overrides while keeping live store URLs', () => {
+  const liveSteam = formatLiveSteamPrice('3240220', 'Grand Theft Auto V Enhanced', false, {
+    currency: 'USD',
+    initial: 2999,
+    final: 1499,
+    discount_percent: 50,
+    initial_formatted: '$29.99',
+    final_formatted: '$14.99',
+  });
+  const livePs = pickBestPlayStationMatch(
+    [
+      {
+        id: 'EP1004-PPSA01721_00-GTAVCROSSGENBUND',
+        name: 'Grand Theft Auto V (PS4™ & PS5™)',
+        game_contentType: 'Full Game',
+        default_sku: { price: 39.99, display_price: '$39.99' },
+      },
+    ],
+    'Grand Theft Auto V',
+    'en-us',
+    'USD',
+    'en-US',
+  );
+
+  const rows = buildOfficialStoreRows(
+    {
+      title: 'Grand Theft Auto V',
+      developer: 'Rockstar North',
+      officialStoreUrl: 'https://www.rockstargames.com/gta-v',
+      platforms: ['Windows', 'PlayStation', 'Xbox'],
+      storeLinks: [
+        { platform: 'steam', label: 'Steam Store', url: '', customPriceCents: 2000, customDiscountPercent: 25 },
+        { platform: 'playstation', label: 'PlayStation Store', url: '', customPriceCents: 0, customDiscountPercent: 50 },
+      ],
+      isFree: false,
+    },
+    liveSteam,
+    { playstation: livePs, xbox: null, nintendo: null },
+    'USD',
+  );
+
+  const steamRow = rows.find((r) => r.platform === 'steam');
+  const psRow = rows.find((r) => r.platform === 'playstation');
+  const websiteRow = rows.find((r) => r.platform === 'website');
+
+  assert.ok(steamRow);
+  assert.equal(steamRow.url, 'https://store.steampowered.com/app/3240220/');
+  assert.equal(steamRow.price.kind, 'live');
+  assert.equal(steamRow.price.sourceLabel, 'Admin price');
+  assert.equal(steamRow.price.discountPercent, 25);
+  assert.equal(steamRow.price.initialFormatted, '$20.00');
+  assert.equal(steamRow.price.finalFormatted, '$15.00');
+
+  assert.ok(psRow);
+  assert.equal(psRow.url, 'https://store.playstation.com/en-us/product/EP1004-PPSA01721_00-GTAVCROSSGENBUND');
+  assert.equal(psRow.price.kind, 'free');
+  assert.equal(psRow.price.sourceLabel, 'Admin price');
+  assert.equal(psRow.price.discountPercent, 0);
+  assert.equal(psRow.price.finalFormatted, 'Free');
+
+  assert.ok(websiteRow);
+  assert.equal(websiteRow.price.sourceLabel, 'Official site · ref. Steam');
+  assert.equal(websiteRow.price.finalFormatted, '$14.99');
+});
+

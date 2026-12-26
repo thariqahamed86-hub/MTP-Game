@@ -12,6 +12,7 @@ import {
   Library,
 } from 'lucide-react';
 import { MtpLogo } from './BrandMark';
+import { PWAInstallButton } from './PWAInstallButton';
 import type { UserProfile } from '../types/mtp';
 
 export type AppRoute =
@@ -129,8 +130,9 @@ export function TopNav({
           </button>
         </nav>
 
-        {/* Zone 3: AI Concierge + Account Menu */}
+        {/* Zone 3: Install App + AI Concierge + Account Menu */}
         <div className="flex shrink-0 items-center gap-2" ref={menuRef}>
+          <PWAInstallButton variant="nav" />
           <button
             type="button"
             data-testid="open-ai-concierge-btn"
@@ -333,6 +335,9 @@ export function TopNav({
                 <Search className="h-4 w-4" />
                 <span>Search</span>
               </button>
+            </div>
+            <div className="pt-1.5">
+              <PWAInstallButton variant="drawer" onAction={() => setMobileOpen(false)} />
             </div>
           </div>
         </div>

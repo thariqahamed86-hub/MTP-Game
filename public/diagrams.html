@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MTP Games — Final Project Diagrams (All 10)</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --border: #e2e8f0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 20px 64px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn.secondary {
+        background: #fff;
+        color: var(--accent);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        break-inside: avoid;
+      }
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+      }
+      .note {
+        margin: 12px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      @media print {
+        body { background: #fff; padding: 0; }
+        .no-print { display: none !important; }
+        .card { box-shadow: none; border: none; page-break-after: always; padding: 12px 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>MTP Games — Final Project Diagrams (All 10)</h1>
+          <p class="sub">Complete printable diagram set ready to view, download as JPG, or Print / Save as PDF.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;" class="no-print">
+          <a class="btn secondary" href="/diagrams/index.php" download="index.php">Download XAMPP PHP (index.php)</a>
+          <a class="btn secondary" href="/diagrams/mtp_games_mysql.sql" download="mtp_games_mysql.sql">Download XAMPP MySQL (.sql)</a>
+          <button class="btn" onclick="window.print()">Print / Save All as PDF</button>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>1. Context Diagram (DFD Level 0)</h2>
+          <a class="btn secondary no-print" href="/diagrams/dfd-level0.jpg" download="MTP-Games-DFD-Level-0.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/dfd-level0.jpg" alt="MTP Games Context Diagram (DFD Level 0)" />
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>2. Level-1 Data Flow Diagram (DFD)</h2>
+          <a class="btn secondary no-print" href="/diagrams/dfd.jpg" download="MTP-Games-DFD-Level-1.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/dfd.jpg" alt="MTP Games Level-1 Data Flow Diagram" />
+        <p class="note">Handwritten note: 5.0 AI Game Concierge reads from D2 Games &amp; Store Links.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>3. System Architecture Diagram</h2>
+          <a class="btn secondary no-print" href="/diagrams/architecture.jpg" download="MTP-Games-System-Architecture.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/architecture.jpg" alt="MTP Games System Architecture Diagram" />
+        <p class="note">Handwritten note: Firebase Auth and Official Stores connect through the REST API, and Socket.IO handles WebRTC Peers signaling.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>4. UML Use Case Diagram</h2>
+          <a class="btn secondary no-print" href="/diagrams/use-case.jpg" download="MTP-Games-Use-Case-Diagram.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/use-case.jpg" alt="MTP Games UML Use Case Diagram" />
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>5. UML Class Diagram</h2>
+          <a class="btn secondary no-print" href="/diagrams/class-diagram.jpg" download="MTP-Games-Class-Diagram.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/class-diagram.jpg" alt="MTP Games UML Class Diagram" />
+        <p class="note">Handwritten note: Game connects 1:* to TrailerItem (1 at Game, * at TrailerItem), and User connects 1:* to Review via userId.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>6. Database ER Diagram (16 PostgreSQL Tables)</h2>
+          <a class="btn secondary no-print" href="/diagrams/er-diagram.jpg" download="MTP-Games-ER-Diagram.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/er-diagram.jpg" alt="MTP Games Database ER Diagram" />
+        <p class="note">Handwritten note: games connects 1:N to user_library, wishlist, and reviews via game_id; chat_rooms connects 1:N to chat_messages via room_id.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>7. WebRTC Video Call Sequence Diagram</h2>
+          <a class="btn secondary no-print" href="/diagrams/sequence-webrtc.jpg" download="MTP-Games-WebRTC-Sequence-Diagram.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/sequence-webrtc.jpg" alt="MTP Games WebRTC Video Call Sequence Diagram" />
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>8. Player Journey Activity Diagram</h2>
+          <a class="btn secondary no-print" href="/diagrams/activity-player.jpg" download="MTP-Games-Player-Activity-Diagram.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/activity-player.jpg" alt="MTP Games Player Journey Activity Diagram" />
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>9. Admin Featured Autoplay Workflow</h2>
+          <a class="btn secondary no-print" href="/diagrams/admin-workflow.jpg" download="MTP-Games-Admin-Autoplay-Workflow.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/admin-workflow.jpg" alt="MTP Games Admin Featured Autoplay Workflow" />
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>10. Deployment Diagram</h2>
+          <a class="btn secondary no-print" href="/diagrams/deployment.jpg" download="MTP-Games-Deployment-Diagram.jpg">Download JPG</a>
+        </div>
+        <img src="/diagrams/deployment.jpg" alt="MTP Games Deployment Diagram" />
+      </section>
+    </div>
+  </body>
+</html>
